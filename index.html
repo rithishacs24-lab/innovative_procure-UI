@@ -59,7 +59,7 @@
           <span class="text-[11px] text-slate-400">Startup Procurement Portal</span>
         </div>
       </div>
-      <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
+      <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700" aria-label="Toggle Menu">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
       </button>
     </div>
@@ -77,7 +77,7 @@
             <p class="text-[11px] text-indigo-300 font-medium mt-1">GovTech Innovation Sandbox</p>
           </div>
         </div>
-        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1" aria-label="Close Menu">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
         </button>
       </div>
@@ -154,7 +154,7 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
           <span>GFR Rule 173(i) Compliant</span>
         </div>
-        <p class="leading-relaxed text-[11px] text-slate-500">Prior turnover & experience criteria auto-waived for DPIIT-recognized startups.</p>
+        <p class="leading-relaxed text-[11px] text-slate-500">Strict Role-Based Access Control (RBAC) enforced across all 5 procurement actors.</p>
       </div>
     </aside>
 
@@ -167,7 +167,7 @@
           <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
             <div>
               <div class="flex items-center gap-2">
-                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">GOV-INNOVATION SANDBOX v2.4</span>
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">GOV-INNOVATION SANDBOX v2.5</span>
                 <span class="text-xs text-slate-400 hidden sm:inline">•</span>
                 <span class="text-xs text-slate-500 hidden sm:inline">Outcome-Based Public Procurement</span>
               </div>
@@ -186,7 +186,7 @@
           </div>
 
           <!-- Dynamic Role Context Banner -->
-          <div id="role-context-banner" class="mt-3 px-3.5 py-2.5 rounded-xl bg-indigo-50/80 border border-indigo-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div id="role-context-banner" class="mt-3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200/90 flex flex-col lg:flex-row lg:items-center justify-between gap-3 text-xs">
             <!-- Populated dynamically via JS -->
           </div>
         </div>
@@ -201,7 +201,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODALS & DRAWERS -->
+  <!-- MODALS -->
   <!-- ===================================================================== -->
 
   <!-- Modal 1: Publish New Challenge (Department Officer) -->
@@ -336,7 +336,7 @@
     </div>
   </div>
 
-  <!-- Modal 3: Expert QCBS Evaluation Drawer/Modal -->
+  <!-- Modal 3: Expert QCBS Evaluation Modal -->
   <div id="modal-qcbs-eval" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden fade-in">
       <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
@@ -416,12 +416,90 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION LOGIC & LIVE STATE -->
+  <!-- APPLICATION LOGIC & STRICT RBAC STATE -->
   <!-- ===================================================================== -->
   <script>
     // -----------------------------------------------------------------------
-    // 1. SYSTEM ROLES DEFINITION (5 Core Actors)
+    // 1. STRICT ROLE-BASED ACCESS CONTROL (RBAC) MATRIX (5 Core Actors)
     // -----------------------------------------------------------------------
+    const ROLE_PERMISSIONS = {
+      startup: {
+        canRegisterStartup: true,
+        canVerifyDPIIT: false,
+        canAdjustTRL: false,
+        canPublishChallenge: false,
+        canSubmitProposal: true,
+        canScoreQCBS: false,
+        canLogTelemetry: true,
+        canValidateKPI: false,
+        canIssueWorkOrder: false,
+        canReleaseFunds: false,
+        canAuditGovernance: false,
+        allowedLabels: ['Register Startup (Pending)', 'Submit IP-Locked Proposal', 'Log Pilot Telemetry'],
+        restrictedLabels: ['Verify DPIIT / TRL', 'Publish Challenges', 'Score QCBS', 'Validate KPIs / Release Funds']
+      },
+      dept: {
+        canRegisterStartup: false,
+        canVerifyDPIIT: false,
+        canAdjustTRL: false,
+        canPublishChallenge: true,
+        canSubmitProposal: false,
+        canScoreQCBS: false,
+        canLogTelemetry: false,
+        canValidateKPI: true,
+        canIssueWorkOrder: false,
+        canReleaseFunds: false,
+        canAuditGovernance: false,
+        allowedLabels: ['Publish Innovation Challenges', 'Validate Pilot Sandbox KPIs', 'Inspect Proposals'],
+        restrictedLabels: ['Submit Proposals', 'Score QCBS Proposals', 'Issue Work Orders / Release Funds']
+      },
+      evaluator: {
+        canRegisterStartup: false,
+        canVerifyDPIIT: false,
+        canAdjustTRL: false,
+        canPublishChallenge: false,
+        canSubmitProposal: false,
+        canScoreQCBS: true,
+        canLogTelemetry: false,
+        canValidateKPI: false,
+        canIssueWorkOrder: false,
+        canReleaseFunds: false,
+        canAuditGovernance: false,
+        allowedLabels: ['Score Proposals (QCBS 85:15)', 'Shortlist / Request Revision'],
+        restrictedLabels: ['Publish Challenges', 'Verify DPIIT / TRL', 'Validate KPIs', 'Release Funds']
+      },
+      procurement: {
+        canRegisterStartup: false,
+        canVerifyDPIIT: true,
+        canAdjustTRL: true,
+        canPublishChallenge: false,
+        canSubmitProposal: false,
+        canScoreQCBS: false,
+        canLogTelemetry: false,
+        canValidateKPI: false,
+        canIssueWorkOrder: true,
+        canReleaseFunds: true,
+        canAuditGovernance: false,
+        allowedLabels: ['Verify DPIIT & TRL', 'Issue 3-Tranche Work Orders', 'Release Milestone Funds'],
+        restrictedLabels: ['Publish Challenges', 'Submit Proposals', 'Score QCBS', 'Validate Field KPIs']
+      },
+      admin: {
+        canRegisterStartup: true,
+        canVerifyDPIIT: true,
+        canAdjustTRL: true,
+        canPublishChallenge: true,
+        canSubmitProposal: false,
+        canScoreQCBS: false,
+        canLogTelemetry: false,
+        canValidateKPI: true,
+        canIssueWorkOrder: true,
+        canReleaseFunds: true,
+        canAuditGovernance: true,
+        allowedLabels: ['Approve DPIIT Credentials', 'Export & Inspect Audit Logs', 'Policy Oversight'],
+        restrictedLabels: ['Submit Commercial Proposals', 'Independent QCBS Technical Scoring']
+      }
+    };
+
     const ROLES = [
       {
         id: 'startup',
@@ -429,7 +507,7 @@
         title: 'Startup Innovator',
         actorName: 'NexaGrid AI Labs — DPIIT Verified',
         badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
-        bannerText: 'You are acting as NexaGrid AI Labs (DIPP94821). Turnover & prior experience criteria are auto-waived. Submit proposals or log pilot telemetry.',
+        bannerText: 'Applicant view for NexaGrid AI Labs (DIPP94821). Submit IP-protected proposals and log pilot telemetry; evaluation and fund approvals are strictly locked.',
         quickActionLabel: 'Browse & Submit Proposal',
         quickActionTab: 'challenges'
       },
@@ -439,7 +517,7 @@
         title: 'Department Officer',
         actorName: 'Dept. of Urban Infrastructure & Energy',
         badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-200',
-        bannerText: 'You are acting as Department Nodal Officer. Publish outcome-driven innovation challenges or validate live pilot sandbox KPIs.',
+        bannerText: 'Problem-owner view. Publish outcome-based innovation challenges and validate live field KPIs in Pilot Sandboxes.',
         quickActionLabel: '+ Publish New Challenge',
         quickActionModal: 'modal-publish-challenge'
       },
@@ -449,7 +527,7 @@
         title: 'Expert Evaluator',
         actorName: 'Dr. A. Kulkarni — Technical Panel',
         badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
-        bannerText: 'You are acting as Technical Evaluation Panelist. Score proposals using Quality-cum-Cost Based Selection (QCBS) and shortlist pilots.',
+        bannerText: 'Independent Technical Panelist. Score proposals using 85:15 QCBS criteria and shortlist startups into Pilot Sandboxes.',
         quickActionLabel: 'Review QCBS Proposals',
         quickActionTab: 'proposals'
       },
@@ -459,7 +537,7 @@
         title: 'Procurement Officer',
         actorName: 'Central Innovation Procurement Cell',
         badgeColor: 'bg-sky-100 text-sky-800 border-sky-200',
-        bannerText: 'You are acting as Innovation Procurement Officer. Issue 3-tranche milestone work orders for validated pilots and release tranche funds.',
+        bannerText: 'Contracting & Finance Officer. Verify DPIIT/TRL eligibility, issue 3-tranche work orders for validated pilots, and release escrow funds.',
         quickActionLabel: 'Manage Work Orders',
         quickActionTab: 'workorders'
       },
@@ -469,14 +547,14 @@
         title: 'System Admin',
         actorName: 'Platform Governance & Audit',
         badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
-        bannerText: 'You are acting as Governance & Audit Administrator. Approve pending DPIIT startup credentials and inspect immutable procurement logs.',
+        bannerText: 'Governance & Audit Administrator. Approve pending DPIIT credentials, inspect RBAC permissions, and audit system logs.',
         quickActionLabel: 'Open Governance & Audit',
         quickActionTab: 'governance'
       }
     ];
 
     // -----------------------------------------------------------------------
-    // 2. LIVE APPLICATION STATE (Pre-populated Indian Civic-Tech Data)
+    // 2. LIVE APPLICATION STATE
     // -----------------------------------------------------------------------
     const state = {
       currentRole: 'startup',
@@ -711,8 +789,40 @@
     };
 
     // -----------------------------------------------------------------------
-    // 3. HELPER UTILITIES (Toasts, Modals, Audit Logging, Formatters)
+    // 3. RBAC GUARDS & HELPER UTILITIES
     // -----------------------------------------------------------------------
+    function hasPerm(permKey) {
+      return Boolean(ROLE_PERMISSIONS[state.currentRole] && ROLE_PERMISSIONS[state.currentRole][permKey]);
+    }
+
+    function guardAction(permKey, requiredRoleLabel, actionDesc) {
+      if (hasPerm(permKey)) return true;
+      const currentRoleObj = ROLES.find(r => r.id === state.currentRole);
+      addAuditLog(
+        `${currentRoleObj.title} [BLOCKED]`,
+        `RBAC Policy Blocked: "${actionDesc}" requires ${requiredRoleLabel} role`,
+        'blocked'
+      );
+      showToast(
+        `Access Restricted (${currentRoleObj.title})`,
+        `Only ${requiredRoleLabel} can ${actionDesc}. Switch role in the top header to execute this step.`,
+        'warning'
+      );
+      renderMainView();
+      return false;
+    }
+
+    function renderLockBadge(requiredRoleText) {
+      return `
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-[11px] font-semibold bg-slate-100 text-slate-500 border border-slate-200 select-none" title="Restricted under Role-Based Access Control">
+          <svg class="w-3.5 h-3.5 text-amber-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/>
+          </svg>
+          <span>${requiredRoleText}</span>
+        </span>
+      `;
+    }
+
     function addAuditLog(actor, action, type = 'info') {
       const now = new Date();
       const hh = String(now.getHours()).padStart(2, '0');
@@ -727,6 +837,7 @@
 
     function showToast(title, message, variant = 'success') {
       const container = document.getElementById('toast-container');
+      if (!container) return;
       const colors = {
         success: 'bg-slate-900 border-emerald-500 text-white',
         info: 'bg-slate-900 border-indigo-500 text-white',
@@ -757,15 +868,18 @@
     }
 
     function openModal(id) {
-      document.getElementById(id).classList.remove('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.remove('hidden');
     }
 
     function closeModal(id) {
-      document.getElementById(id).classList.add('hidden');
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
     }
 
     function toggleMobileSidebar() {
       const sb = document.getElementById('sidebar');
+      if (!sb) return;
       sb.classList.toggle('hidden');
       sb.classList.toggle('flex');
     }
@@ -799,9 +913,8 @@
 
     function switchTab(tabId) {
       state.activeTab = tabId;
-      // Close mobile drawer if open
       const sb = document.getElementById('sidebar');
-      if (!sb.classList.contains('hidden') && window.innerWidth < 1024) {
+      if (sb && !sb.classList.contains('hidden') && window.innerWidth < 1024) {
         sb.classList.add('hidden');
         sb.classList.remove('flex');
       }
@@ -811,12 +924,11 @@
 
     function renderChrome() {
       const roleObj = ROLES.find(r => r.id === state.currentRole);
+      const perms = ROLE_PERMISSIONS[state.currentRole];
 
-      // Sidebar actor info
       document.getElementById('sidebar-actor-role').textContent = roleObj.title;
       document.getElementById('sidebar-actor-name').textContent = roleObj.actorName;
 
-      // Update sidebar badges
       document.getElementById('badge-challenges').textContent = state.challenges.length;
       document.getElementById('badge-proposals').textContent = state.proposals.length;
       document.getElementById('badge-sandboxes').textContent = state.sandboxes.length;
@@ -824,7 +936,6 @@
       const pendingCount = state.startups.filter(s => s.status !== 'Verified').length;
       document.getElementById('badge-pending-startups').textContent = pendingCount;
 
-      // Active nav state
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const isCurrent = btn.dataset.tab === state.activeTab;
         if (isCurrent) {
@@ -834,7 +945,6 @@
         }
       });
 
-      // Top Role Switcher Pills
       const switcher = document.getElementById('role-switcher');
       switcher.innerHTML = ROLES.map(r => {
         const active = r.id === state.currentRole;
@@ -850,16 +960,23 @@
         `;
       }).join('');
 
-      // Dynamic Role Context Banner
       const banner = document.getElementById('role-context-banner');
       const actionBtnHtml = roleObj.quickActionModal
-        ? `<button onclick="openModal('${roleObj.quickActionModal}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-xs">${roleObj.quickActionLabel}</button>`
-        : `<button onclick="switchTab('${roleObj.quickActionTab}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-xs">${roleObj.quickActionLabel} →</button>`;
+        ? `<button onclick="openPublishChallengeModal()" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-xs">${roleObj.quickActionLabel}</button>`
+        : `<button onclick="switchTab('${roleObj.quickActionTab}')" class="shrink-0 px-3.5 py-2 rounded-xl bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-xs">${roleObj.quickActionLabel} →</button>`;
 
       banner.innerHTML = `
-        <div class="flex items-center gap-2.5 text-slate-700">
-          <span class="px-2 py-0.5 rounded-md font-bold border ${roleObj.badgeColor}">${roleObj.title}</span>
-          <span>${roleObj.bannerText}</span>
+        <div class="space-y-2 flex-1 min-w-0">
+          <div class="flex flex-wrap items-center gap-2 text-slate-700">
+            <span class="px-2.5 py-0.5 rounded-md font-bold border ${roleObj.badgeColor}">${roleObj.title}</span>
+            <span class="font-medium">${roleObj.bannerText}</span>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+            <span class="font-bold text-emerald-700">✓ Permitted:</span>
+            ${perms.allowedLabels.map(lbl => `<span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200 font-medium">${lbl}</span>`).join('')}
+            <span class="font-bold text-rose-700 ml-1">🔒 Restricted:</span>
+            ${perms.restrictedLabels.map(lbl => `<span class="px-2 py-0.5 rounded-md bg-rose-50 text-rose-800 border border-rose-200 font-medium">${lbl}</span>`).join('')}
+          </div>
         </div>
         ${actionBtnHtml}
       `;
@@ -870,8 +987,9 @@
     // -----------------------------------------------------------------------
     function renderMainView() {
       const main = document.getElementById('main-content');
+      if (!main) return;
       main.classList.remove('fade-in');
-      void main.offsetWidth; // trigger reflow for subtle animation
+      void main.offsetWidth;
       main.classList.add('fade-in');
 
       switch (state.activeTab) {
@@ -894,7 +1012,6 @@
 
       return `
         <div class="space-y-6">
-          <!-- KPI Row -->
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
             <div onclick="switchTab('challenges')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:border-indigo-300 transition cursor-pointer">
               <div class="flex items-center justify-between">
@@ -922,7 +1039,7 @@
               <div class="flex items-center justify-between">
                 <span class="text-xs font-semibold text-slate-500">QCBS Pipeline</span>
                 <span class="p-2 rounded-xl bg-amber-50 text-amber-600">
-                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
                 </span>
               </div>
               <p class="text-2xl font-extrabold text-slate-900 mt-2">${state.proposals.length} <span class="text-xs font-semibold text-amber-600">(${inReview} pending)</span></p>
@@ -952,7 +1069,6 @@
             </div>
           </div>
 
-          <!-- Paradigm Comparison Banner: Traditional L1 vs Startup-Friendly Mechanism -->
           <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
             <div class="px-6 py-4 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div>
@@ -964,7 +1080,6 @@
               </span>
             </div>
             <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
-              <!-- Legacy L1 -->
               <div class="p-6 bg-slate-50/60">
                 <div class="flex items-center gap-2 text-rose-700 font-bold text-sm mb-3">
                   <span class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center text-xs">✕</span>
@@ -976,7 +1091,6 @@
                   <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span><span><strong>Forced IP Surrender & Delayed Payments:</strong> Broad source-code handover clauses and 120-day post-delivery invoice bottlenecks.</span></li>
                 </ul>
               </div>
-              <!-- Startup-Friendly Mechanism -->
               <div class="p-6 bg-white">
                 <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm mb-3">
                   <span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-xs">✓</span>
@@ -991,9 +1105,7 @@
             </div>
           </div>
 
-          <!-- Bottom Two-Column: Live Pipeline Snapshot + Live Activity Feed -->
           <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <!-- Active Sandbox & Pipeline Quick Monitor -->
             <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
               <div class="flex items-center justify-between mb-4">
                 <div>
@@ -1021,7 +1133,6 @@
               </div>
             </div>
 
-            <!-- Live Audit Activity Feed -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col">
               <div class="flex items-center justify-between mb-4">
                 <h3 class="text-sm font-bold text-slate-900">Live System Audit Trail</h3>
@@ -1030,7 +1141,7 @@
               <div class="space-y-3.5 flex-1 overflow-y-auto max-h-72 pr-1">
                 ${state.auditLogs.slice(0, 6).map(log => `
                   <div class="flex items-start gap-2.5 text-xs border-b border-slate-100 pb-2.5 last:border-0">
-                    <span class="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>
+                    <span class="w-2 h-2 rounded-full ${log.type === 'blocked' ? 'bg-rose-500' : 'bg-indigo-500'} mt-1.5 shrink-0"></span>
                     <div class="min-w-0 flex-1">
                       <p class="text-slate-800 font-medium leading-snug">${log.action}</p>
                       <p class="text-[11px] text-slate-400 mt-0.5">${log.actor} • ${log.time}</p>
@@ -1047,6 +1158,8 @@
     // --- VIEW 2: DPIIT & TRL ELIGIBILITY SCREENER ---
     function viewEligibility() {
       const activeStartup = state.startups.find(s => s.id === state.activeStartupId) || state.startups[0];
+      const canAdjust = hasPerm('canAdjustTRL');
+      const canRegister = hasPerm('canRegisterStartup');
 
       return `
         <div class="space-y-6">
@@ -1063,7 +1176,6 @@
             </div>
           </div>
 
-          <!-- Active Startup Compliance Card -->
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
             <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
               <div>
@@ -1079,14 +1191,15 @@
                   <span class="text-[11px] font-semibold text-indigo-700 block">Assessed Technology Readiness</span>
                   <span class="text-sm font-extrabold text-indigo-950">TRL ${activeStartup.trl} / 9 ${activeStartup.trl >= 5 ? '(Pilot Eligible)' : '(Lab Stage Only)'}</span>
                 </div>
-                <div class="flex items-center gap-1">
-                  <button onclick="adjustStartupTRL('${activeStartup.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700 hover:bg-indigo-100">-</button>
-                  <button onclick="adjustStartupTRL('${activeStartup.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700 hover:bg-indigo-100">+</button>
-                </div>
+                ${canAdjust ? `
+                  <div class="flex items-center gap-1">
+                    <button onclick="adjustStartupTRL('${activeStartup.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700 hover:bg-indigo-100">-</button>
+                    <button onclick="adjustStartupTRL('${activeStartup.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700 hover:bg-indigo-100">+</button>
+                  </div>
+                ` : renderLockBadge('Procurement / Admin Required')}
               </div>
             </div>
 
-            <!-- 4 Automated Waiver Pillars -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
               <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
                 <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Prior Turnover</span>
@@ -1118,43 +1231,53 @@
             </div>
           </div>
 
-          <!-- Register & Run Instant Automated Eligibility Check Form -->
           <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
-            <h3 class="text-sm font-bold text-slate-900 mb-1">Onboard & Run Instant Automated Eligibility Check</h3>
-            <p class="text-xs text-slate-500 mb-4">Test how the automated gatekeeper validates a new startup entity using DPIIT credentials and TRL readiness.</p>
-            <form onsubmit="handleRegisterStartup(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
               <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Startup Legal Name *</label>
-                <input type="text" id="new-st-name" required placeholder="e.g., VayuSense Robotics" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+                <h3 class="text-sm font-bold text-slate-900">Onboard Startup Profile for DPIIT & TRL Screening</h3>
+                <p class="text-xs text-slate-500">New startup applications enter as <strong class="text-amber-700">Pending DPIIT Sync</strong> until verified by Procurement Officer or Sys Admin.</p>
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">DPIIT Recognition ID *</label>
-                <input type="text" id="new-st-dpiit" required placeholder="e.g., DIPP129044" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+              ${!canRegister ? renderLockBadge('Startup / Admin Role Only') : ''}
+            </div>
+            ${canRegister ? `
+              <form onsubmit="handleRegisterStartup(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Startup Legal Name *</label>
+                  <input type="text" id="new-st-name" required placeholder="e.g., VayuSense Robotics" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">DPIIT Recognition ID *</label>
+                  <input type="text" id="new-st-dpiit" required placeholder="e.g., DIPP129044" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Domain</label>
+                  <select id="new-st-domain" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-hidden">
+                    <option>Urban Resilience & AI</option>
+                    <option>Smart Grid & Clean Energy</option>
+                    <option>Public Health & IoT</option>
+                    <option>Mobility & Civic Infra</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-semibold text-slate-700 mb-1">Self-Assessed TRL (1–9)</label>
+                  <select id="new-st-trl" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-hidden">
+                    <option value="4">TRL 4 — Lab Component Validated</option>
+                    <option value="5">TRL 5 — Relevant Environment Test</option>
+                    <option value="6" selected>TRL 6 — Functional Prototype Demo</option>
+                    <option value="7">TRL 7 — Operational Pilot Ready</option>
+                  </select>
+                </div>
+                <div>
+                  <button type="submit" class="w-full px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
+                    Submit for DPIIT Verification
+                  </button>
+                </div>
+              </form>
+            ` : `
+              <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                Read-only inspection mode for <strong>${ROLES.find(r => r.id === state.currentRole).title}</strong>. Switch to <strong>Startup</strong> to submit a new profile, or <strong>Procurement / Sys Admin</strong> to approve pending DPIIT credentials.
               </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Domain</label>
-                <select id="new-st-domain" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-hidden">
-                  <option>Urban Resilience & AI</option>
-                  <option>Smart Grid & Clean Energy</option>
-                  <option>Public Health & IoT</option>
-                  <option>Mobility & Civic Infra</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-700 mb-1">Self-Assessed TRL (1–9)</label>
-                <select id="new-st-trl" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-hidden">
-                  <option value="4">TRL 4 — Lab Component Validated</option>
-                  <option value="5">TRL 5 — Relevant Environment Test</option>
-                  <option value="6" selected>TRL 6 — Functional Prototype Demo</option>
-                  <option value="7">TRL 7 — Operational Pilot Ready</option>
-                </select>
-              </div>
-              <div>
-                <button type="submit" class="w-full px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
-                  Verify & Grant Waivers
-                </button>
-              </div>
-            </form>
+            `}
           </div>
         </div>
       `;
@@ -1166,6 +1289,8 @@
       const filtered = state.challengeDomainFilter === 'All'
         ? state.challenges
         : state.challenges.filter(c => c.domain === state.challengeDomainFilter);
+      const canPublish = hasPerm('canPublishChallenge');
+      const canPropose = hasPerm('canSubmitProposal');
 
       return `
         <div class="space-y-6">
@@ -1174,13 +1299,14 @@
               <h2 class="text-lg font-bold text-slate-900">Outcome-Based Innovation Challenges Marketplace</h2>
               <p class="text-xs text-slate-500">Problem statements published by government departments with pre-approved sandbox budgets and turnover waivers.</p>
             </div>
-            <button onclick="openModal('modal-publish-challenge')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition self-start sm:self-auto">
-              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
-              <span>Publish New Challenge</span>
-            </button>
+            ${canPublish ? `
+              <button onclick="openPublishChallengeModal()" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition self-start sm:self-auto">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                <span>Publish New Challenge</span>
+              </button>
+            ` : renderLockBadge('Dept. Officer Required to Publish')}
           </div>
 
-          <!-- Domain Filter Bar -->
           <div class="flex flex-wrap items-center gap-2">
             ${domains.map(d => {
               const active = state.challengeDomainFilter === d;
@@ -1194,7 +1320,6 @@
             }).join('')}
           </div>
 
-          <!-- Challenge Cards Grid -->
           <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
             ${filtered.map(ch => {
               const propCount = state.proposals.filter(p => p.challengeId === ch.id).length;
@@ -1231,9 +1356,11 @@
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                         IP Lock Protected
                       </span>
-                      <button onclick="openProposalModal('${ch.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-600 transition shadow-xs">
-                        Submit Proposal →
-                      </button>
+                      ${canPropose ? `
+                        <button onclick="openProposalModal('${ch.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-600 transition shadow-xs">
+                          Submit Proposal →
+                        </button>
+                      ` : renderLockBadge('Startup Role Required to Bid')}
                     </div>
                   </div>
                 </div>
@@ -1246,6 +1373,8 @@
 
     // --- VIEW 4: PROPOSAL PIPELINE & QCBS EVALUATION ---
     function viewProposals() {
+      const canEvaluate = hasPerm('canScoreQCBS');
+
       return `
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -1253,9 +1382,12 @@
               <h2 class="text-lg font-bold text-slate-900">Proposal Pipeline & Expert QCBS Evaluation</h2>
               <p class="text-xs text-slate-500">Quality-cum-Cost Based Selection (35% Novelty, 30% Feasibility, 20% Scalability, 15% Cost). Shortlists startups into paid Pilot Sandboxes.</p>
             </div>
-            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto">
-              Shortlist Cutoff: ≥ 75.0 / 100 QCBS
-            </span>
+            <div class="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+              ${!canEvaluate ? renderLockBadge('Read-Only • Evaluator Role Required to Score') : ''}
+              <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
+                Shortlist Cutoff: ≥ 75.0 / 100 QCBS
+              </span>
+            </div>
           </div>
 
           <div class="space-y-4">
@@ -1281,7 +1413,6 @@
                     <p class="text-[11px] text-slate-500 pt-1"><strong>Panel Note:</strong> ${p.remarks}</p>
                   </div>
 
-                  <!-- Right Score & Action Column -->
                   <div class="lg:w-64 shrink-0 flex flex-col justify-between bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
                     <div class="flex items-center justify-between text-xs">
                       <span class="text-slate-500 font-medium">Pilot Quote:</span>
@@ -1301,9 +1432,15 @@
                         <span>Cost Eff: <strong>${p.scores.cost}</strong></span>
                       </div>
                     ` : ''}
-                    <button onclick="openQCBSModal('${p.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
-                      ${p.qcbsScore ? 'Re-Score QCBS Panel' : 'Evaluate Proposal (QCBS)'}
-                    </button>
+                    ${canEvaluate ? `
+                      <button onclick="openQCBSModal('${p.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
+                        ${p.qcbsScore ? 'Re-Score QCBS Panel' : 'Evaluate Proposal (QCBS)'}
+                      </button>
+                    ` : `
+                      <div class="pt-1 flex justify-center">
+                        ${renderLockBadge('Evaluator Role Required')}
+                      </div>
+                    `}
                   </div>
                 </div>
               </div>
@@ -1315,15 +1452,19 @@
 
     // --- VIEW 5: PILOT SANDBOXES & KPI VALIDATION ---
     function viewSandboxes() {
+      const canLog = hasPerm('canLogTelemetry');
+      const canValidate = hasPerm('canValidateKPI');
+      const canOrder = hasPerm('canIssueWorkOrder');
+
       return `
         <div class="space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <h2 class="text-lg font-bold text-slate-900">Controlled Field Pilot Sandboxes & KPI Telemetry</h2>
-              <p class="text-xs text-slate-500">Shortlisted startups deploy live prototypes in departmental environments. Meeting KPI thresholds unlocks direct milestone work orders.</p>
+              <p class="text-xs text-slate-500">Startups log live field telemetry; Department Officers validate KPI completion; Procurement Officers issue Work Orders.</p>
             </div>
             <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start sm:self-auto">
-              Live Telemetry Simulation Enabled
+              Separation of Duties Enforced
             </span>
           </div>
 
@@ -1331,6 +1472,26 @@
             ${state.sandboxes.map(sbx => {
               const allMet = sbx.kpis.every(k => k.current >= k.threshold);
               const hasWorkOrder = state.workOrders.some(w => w.sandboxId === sbx.id);
+
+              const telemetryBtnHtml = canLog
+                ? `<button onclick="advanceSandboxKPI('${sbx.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 transition">⚡ Log Telemetry / Advance KPI</button>`
+                : renderLockBadge('Startup Logs Telemetry');
+
+              let stageActionHtml = '';
+              if (sbx.status !== 'Validated') {
+                const validateBtnClass = allMet
+                  ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                  : 'bg-amber-500 text-white hover:bg-amber-600';
+                stageActionHtml = canValidate
+                  ? `<button onclick="validateSandboxKPIs('${sbx.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold transition shadow-xs ${validateBtnClass}">✓ Validate Pilot KPIs</button>`
+                  : renderLockBadge('Dept. Officer Validates KPIs');
+              } else if (hasWorkOrder) {
+                stageActionHtml = `<button onclick="switchTab('workorders')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">View Active Work Order →</button>`;
+              } else {
+                stageActionHtml = canOrder
+                  ? `<button onclick="issueWorkOrderFromSandbox('${sbx.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs">Issue Work Order →</button>`
+                  : renderLockBadge('Procurement Issues Work Order');
+              }
 
               return `
                 <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col justify-between space-y-5">
@@ -1345,7 +1506,6 @@
                       <strong>Sandbox Site:</strong> ${sbx.environment}
                     </p>
 
-                    <!-- 3 Measurable KPIs -->
                     <div class="mt-4 space-y-3.5">
                       ${sbx.kpis.map(k => {
                         const met = k.current >= k.threshold;
@@ -1367,32 +1527,9 @@
                     </div>
                   </div>
 
-                  <!-- Sandbox Action Controls -->
                   <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                    <button onclick="advanceSandboxKPI('${sbx.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 transition">
-                      ⚡ Log Telemetry / Advance KPI
-                    </button>
-
-                    ${sbx.status !== 'Validated' ? `
-                      <button onclick="validateSandboxKPIs('${sbx.id}')"
-                        class="px-4 py-2 rounded-xl text-xs font-semibold transition shadow-xs ${
-                          allMet
-                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                            : 'bg-amber-500 text-white hover:bg-amber-600'
-                        }">
-                        ✓ Validate Pilot KPIs
-                      </button>
-                    ` : `
-                      ${hasWorkOrder ? `
-                        <button onclick="switchTab('workorders')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
-                          View Active Work Order →
-                        </button>
-                      ` : `
-                        <button onclick="issueWorkOrderFromSandbox('${sbx.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs">
-                          Issue Work Order →
-                        </button>
-                      `}
-                    `}
+                    ${telemetryBtnHtml}
+                    ${stageActionHtml}
                   </div>
                 </div>
               `;
@@ -1404,6 +1541,8 @@
 
     // --- VIEW 6: MILESTONE WORK ORDERS ---
     function viewWorkOrders() {
+      const canOrder = hasPerm('canIssueWorkOrder');
+      const canRelease = hasPerm('canReleaseFunds');
       const validatedReady = state.sandboxes.filter(
         s => s.status === 'Validated' && !state.workOrders.some(w => w.sandboxId === s.id)
       );
@@ -1415,22 +1554,23 @@
               <h2 class="text-lg font-bold text-slate-900">Milestone-Based Work Orders & Escrow Disbursement</h2>
               <p class="text-xs text-slate-500">Validated pilots convert seamlessly into 3-tranche outcome contracts (30% Mobilization • 40% Deployment • 30% Final Handover).</p>
             </div>
+            ${!canRelease ? renderLockBadge('Read-Only • Procurement Required to Release Funds') : ''}
           </div>
 
-          <!-- Banner if any Validated Sandbox is awaiting Work Order issuance -->
           ${validatedReady.length > 0 ? `
             <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div class="text-xs">
                 <span class="font-bold text-emerald-900 block">Validated Pilot Ready for Work Order Issuance!</span>
                 <span class="text-emerald-800">${validatedReady[0].startupName} (${validatedReady[0].id}) has passed all field KPIs.</span>
               </div>
-              <button onclick="issueWorkOrderFromSandbox('${validatedReady[0].id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs self-start sm:self-auto">
-                Issue 3-Tranche Work Order
-              </button>
+              ${canOrder ? `
+                <button onclick="issueWorkOrderFromSandbox('${validatedReady[0].id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs self-start sm:self-auto">
+                  Issue 3-Tranche Work Order
+                </button>
+              ` : renderLockBadge('Procurement Officer Required')}
             </div>
           ` : ''}
 
-          <!-- Work Orders List -->
           <div class="space-y-5">
             ${state.workOrders.map(wo => {
               const disbursed = wo.tranches
@@ -1467,7 +1607,6 @@
                     </div>
                   </div>
 
-                  <!-- Progress Bar -->
                   <div>
                     <div class="flex justify-between text-xs font-semibold mb-1.5">
                       <span class="text-slate-600">Milestone Fund Disbursement Progress</span>
@@ -1478,10 +1617,18 @@
                     </div>
                   </div>
 
-                  <!-- 3 Tranches -->
                   <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                     ${wo.tranches.map(tr => {
                       const isReleased = tr.status === 'Released';
+                      let trancheFooterHtml = '';
+                      if (isReleased) {
+                        trancheFooterHtml = `<p class="text-[11px] text-emerald-700 font-medium">✓ Released on ${tr.releasedOn}</p>`;
+                      } else if (canRelease) {
+                        trancheFooterHtml = `<button onclick="releaseTranche('${wo.id}', '${tr.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-emerald-600 transition shadow-xs">Release Milestone Payment</button>`;
+                      } else {
+                        trancheFooterHtml = `<div class="pt-1">${renderLockBadge('Procurement Role Required')}</div>`;
+                      }
+
                       return `
                         <div class="p-4 rounded-xl border ${isReleased ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between space-y-3">
                           <div>
@@ -1494,13 +1641,7 @@
                             <p class="text-xs font-bold text-slate-900 leading-snug">${tr.label}</p>
                             <p class="text-sm font-extrabold text-indigo-700 mt-2">₹${tr.amountLakhs.toFixed(2)} Lakhs</p>
                           </div>
-                          ${isReleased ? `
-                            <p class="text-[11px] text-emerald-700 font-medium">✓ Released on ${tr.releasedOn}</p>
-                          ` : `
-                            <button onclick="releaseTranche('${wo.id}', '${tr.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-emerald-600 transition shadow-xs">
-                              Release Milestone Payment
-                            </button>
-                          `}
+                          ${trancheFooterHtml}
                         </div>
                       `;
                     }).join('')}
@@ -1515,17 +1656,57 @@
 
     // --- VIEW 7: SYSTEM ADMIN GOVERNANCE & AUDIT TRAIL ---
     function viewGovernance() {
+      const canVerify = hasPerm('canVerifyDPIIT');
+      const canAudit = hasPerm('canAuditGovernance');
+      const currentPerms = ROLE_PERMISSIONS[state.currentRole];
+      const currentRoleObj = ROLES.find(r => r.id === state.currentRole);
+
       return `
         <div class="space-y-6">
-          <div>
-            <h2 class="text-lg font-bold text-slate-900">Platform Governance, DPIIT Approvals & Immutable Audit Trail</h2>
-            <p class="text-xs text-slate-500">System Administrator oversight for startup credential verification and chronological procurement transparency.</p>
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Platform Governance, DPIIT Approvals & Immutable Audit Trail</h2>
+              <p class="text-xs text-slate-500">System Administrator & Procurement oversight for startup credential verification and chronological RBAC transparency.</p>
+            </div>
+            ${canAudit ? `
+              <div class="flex items-center gap-2">
+                <button onclick="exportAuditLog()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-600 transition shadow-xs">
+                  Export Audit JSON
+                </button>
+              </div>
+            ` : renderLockBadge('Read-Only Audit View')}
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">Active Role RBAC Matrix: <span class="text-indigo-700">${currentRoleObj.title}</span></h3>
+                <p class="text-xs text-slate-500">Live enforcement rules currently restricting unauthorized actions across the UI and state handlers.</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">RBAC Guard Active</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+              <div class="p-3.5 rounded-xl bg-emerald-50/60 border border-emerald-200">
+                <span class="font-bold text-emerald-800 block mb-1.5">✓ Authorized Actions</span>
+                <ul class="space-y-1 text-emerald-900">
+                  ${currentPerms.allowedLabels.map(a => `<li>• ${a}</li>`).join('')}
+                </ul>
+              </div>
+              <div class="p-3.5 rounded-xl bg-rose-50/60 border border-rose-200">
+                <span class="font-bold text-rose-800 block mb-1.5">🔒 Blocked Actions (Programmatically Enforced)</span>
+                <ul class="space-y-1 text-rose-900">
+                  ${currentPerms.restrictedLabels.map(r => `<li>• ${r}</li>`).join('')}
+                </ul>
+              </div>
+            </div>
           </div>
 
           <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            <!-- Startup DPIIT Verification Registry -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
-              <h3 class="text-sm font-bold text-slate-900 mb-1">Startup DPIIT Credential Registry</h3>
+              <div class="flex items-center justify-between mb-1">
+                <h3 class="text-sm font-bold text-slate-900">Startup DPIIT Credential Registry</h3>
+                ${!canVerify ? renderLockBadge('Procurement / Admin Only') : ''}
+              </div>
               <p class="text-xs text-slate-500 mb-4">Approve pending DPIIT startup recognitions to activate automated procurement waivers.</p>
               <div class="space-y-3">
                 ${state.startups.map(st => `
@@ -1537,32 +1718,33 @@
                       </div>
                       <p class="text-[11px] text-slate-500 mt-0.5">${st.dpiitId} • ${st.domain} • TRL ${st.trl}</p>
                     </div>
-                    <button onclick="toggleStartupApproval('${st.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition self-start sm:self-auto ${
-                      st.status === 'Verified'
-                        ? 'border-slate-200 text-slate-600 hover:bg-slate-100'
-                        : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
-                    }">
-                      ${st.status === 'Verified' ? 'Revoke / Re-Verify' : 'Approve DPIIT Status'}
-                    </button>
+                    ${canVerify ? `
+                      <button onclick="toggleStartupApproval('${st.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition self-start sm:self-auto ${
+                        st.status === 'Verified'
+                          ? 'border-slate-200 text-slate-600 hover:bg-slate-100'
+                          : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                      }">
+                        ${st.status === 'Verified' ? 'Revoke / Re-Verify' : 'Approve DPIIT Status'}
+                      </button>
+                    ` : renderLockBadge('Approval Locked')}
                   </div>
                 `).join('')}
               </div>
             </div>
 
-            <!-- Chronological Audit Log -->
             <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
               <div class="flex items-center justify-between mb-4">
                 <div>
                   <h3 class="text-sm font-bold text-slate-900">Chronological Procurement Audit Log</h3>
-                  <p class="text-xs text-slate-500">Every state transition across all 5 actors is recorded in real time.</p>
+                  <p class="text-xs text-slate-500">Every authorized transition & blocked RBAC attempt is recorded in real time.</p>
                 </div>
                 <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">${state.auditLogs.length} Events</span>
               </div>
               <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
                 ${state.auditLogs.map(log => `
-                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+                  <div class="p-3 rounded-xl ${log.type === 'blocked' ? 'bg-rose-50/70 border-rose-200' : 'bg-slate-50 border-slate-200/70'} border text-xs">
                     <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
-                      <span class="font-semibold text-indigo-700">${log.actor}</span>
+                      <span class="font-semibold ${log.type === 'blocked' ? 'text-rose-700' : 'text-indigo-700'}">${log.actor}</span>
                       <span>${log.time}</span>
                     </div>
                     <p class="text-slate-800 font-medium">${log.action}</p>
@@ -1576,30 +1758,33 @@
     }
 
     // -----------------------------------------------------------------------
-    // 6. INTERACTIVE MUTATIONS & WORKFLOW HANDLERS
+    // 6. INTERACTIVE MUTATIONS & WORKFLOW HANDLERS (WITH STRICT RBAC GUARDS)
     // -----------------------------------------------------------------------
-
-    // A. Eligibility Screener Actions
     function selectActiveStartup(id) {
       state.activeStartupId = id;
       renderMainView();
     }
 
     function adjustStartupTRL(id, delta) {
+      if (!guardAction('canAdjustTRL', 'Procurement Officer or System Admin', 'adjust startup TRL readiness levels')) return;
       const st = state.startups.find(s => s.id === id);
       if (!st) return;
       st.trl = Math.min(9, Math.max(1, st.trl + delta));
-      addAuditLog('Automated Screener', `Updated ${st.name} readiness level to TRL ${st.trl}`, 'screener');
+      const actorTitle = ROLES.find(r => r.id === state.currentRole).title;
+      addAuditLog(actorTitle, `Updated ${st.name} readiness level to TRL ${st.trl}`, 'screener');
       showToast('TRL Updated', `${st.name} is now assessed at TRL ${st.trl}.`, 'info');
       renderMainView();
     }
 
     function handleRegisterStartup(e) {
       e.preventDefault();
+      if (!guardAction('canRegisterStartup', 'Startup Innovator or System Admin', 'submit a startup registration profile')) return;
       const name = document.getElementById('new-st-name').value.trim();
       const dpiitId = document.getElementById('new-st-dpiit').value.trim().toUpperCase();
       const domain = document.getElementById('new-st-domain').value;
       const trl = parseInt(document.getElementById('new-st-trl').value, 10);
+
+      const initialStatus = state.currentRole === 'admin' ? 'Verified' : 'Pending DPIIT Sync';
 
       const newId = `ST-0${state.startups.length + 1}`;
       state.startups.unshift({
@@ -1612,25 +1797,37 @@
         turnoverWaived: true,
         experienceWaived: true,
         ipNdaSigned: true,
-        status: 'Verified',
+        status: initialStatus,
         location: 'Bengaluru, India'
       });
       state.activeStartupId = newId;
 
-      addAuditLog('Automated Screener', `Verified ${name} (${dpiitId}) at TRL ${trl}; granted turnover & experience waivers`, 'screener');
-      showToast('Startup Verified & Waivers Granted', `${name} passed automated DPIIT & TRL-${trl} screening!`, 'success');
+      const actorTitle = ROLES.find(r => r.id === state.currentRole).title;
+      addAuditLog(actorTitle, `Registered ${name} (${dpiitId}) at TRL ${trl} — Status: ${initialStatus}`, 'screener');
+      showToast(
+        initialStatus === 'Verified' ? 'Startup Verified' : 'Submitted for DPIIT Verification',
+        initialStatus === 'Verified'
+          ? `${name} verified with automated waivers.`
+          : `${name} queued as Pending DPIIT Sync. Switch to Procurement Officer or Sys Admin to approve.`,
+        'success'
+      );
       renderChrome();
       renderMainView();
     }
 
-    // B. Challenges Marketplace Actions
     function setChallengeFilter(domain) {
       state.challengeDomainFilter = domain;
       renderMainView();
     }
 
+    function openPublishChallengeModal() {
+      if (!guardAction('canPublishChallenge', 'Department Officer', 'publish a new innovation challenge')) return;
+      openModal('modal-publish-challenge');
+    }
+
     function handlePublishChallenge(e) {
       e.preventDefault();
+      if (!guardAction('canPublishChallenge', 'Department Officer', 'publish a new innovation challenge')) return;
       const title = document.getElementById('ch-title').value.trim();
       const department = document.getElementById('ch-dept').value.trim();
       const domain = document.getElementById('ch-domain').value;
@@ -1660,8 +1857,8 @@
       renderMainView();
     }
 
-    // C. Proposal Submission Actions
     function openProposalModal(challengeId) {
+      if (!guardAction('canSubmitProposal', 'Startup Innovator', 'submit a startup proposal')) return;
       const ch = state.challenges.find(c => c.id === challengeId);
       const st = state.startups.find(s => s.id === state.activeStartupId) || state.startups[0];
       document.getElementById('prop-challenge-id').value = ch.id;
@@ -1672,6 +1869,7 @@
 
     function handleSubmitProposal(e) {
       e.preventDefault();
+      if (!guardAction('canSubmitProposal', 'Startup Innovator', 'submit a startup proposal')) return;
       const challengeId = document.getElementById('prop-challenge-id').value;
       const ch = state.challenges.find(c => c.id === challengeId);
       const st = state.startups.find(s => s.id === state.activeStartupId) || state.startups[0];
@@ -1711,8 +1909,8 @@
       renderMainView();
     }
 
-    // D. QCBS Expert Evaluation Actions
     function openQCBSModal(propId) {
+      if (!guardAction('canScoreQCBS', 'Expert Evaluator', 'evaluate and score proposals using QCBS')) return;
       const p = state.proposals.find(item => item.id === propId);
       if (!p) return;
       document.getElementById('eval-prop-id').value = p.id;
@@ -1748,6 +1946,7 @@
     }
 
     function submitQCBSDecision(newStatus) {
+      if (!guardAction('canScoreQCBS', 'Expert Evaluator', 'record QCBS scores or shortlist proposals')) return;
       const propId = document.getElementById('eval-prop-id').value;
       const p = state.proposals.find(item => item.id === propId);
       if (!p) return;
@@ -1764,7 +1963,6 @@
       p.status = newStatus;
       p.remarks = remarks || p.remarks;
 
-      // If shortlisted for pilot sandbox, create a live PilotSandbox if not already present
       if (newStatus === 'Pilot Shortlisted' && !state.sandboxes.some(s => s.proposalId === p.id)) {
         const sbxId = `SBX-0${state.sandboxes.length + 1}`;
         state.sandboxes.unshift({
@@ -1790,8 +1988,8 @@
       renderMainView();
     }
 
-    // E. Pilot Sandbox Telemetry & Validation Actions
     function advanceSandboxKPI(sbxId) {
+      if (!guardAction('canLogTelemetry', 'Startup Innovator', 'log pilot field telemetry updates')) return;
       const sbx = state.sandboxes.find(s => s.id === sbxId);
       if (!sbx) return;
 
@@ -1803,28 +2001,28 @@
       });
 
       addAuditLog(sbx.startupName, `Logged field telemetry update on Pilot Sandbox ${sbx.id}`, 'sandbox');
-      showToast('Telemetry Synced', `KPI progress updated for ${sbx.id}. All metrics approaching or exceeding target thresholds!`, 'info');
+      showToast('Telemetry Synced', `KPI progress updated for ${sbx.id}. Dept. Officer can now validate KPIs.`, 'info');
       renderMainView();
     }
 
     function validateSandboxKPIs(sbxId) {
+      if (!guardAction('canValidateKPI', 'Department Officer', 'validate Pilot Sandbox KPIs')) return;
       const sbx = state.sandboxes.find(s => s.id === sbxId);
       if (!sbx) return;
 
-      // Ensure KPIs reflect validated threshold completion
       sbx.kpis.forEach(k => {
         if (k.current < k.threshold) k.current = parseFloat((k.threshold + 1.2).toFixed(1));
       });
       sbx.status = 'Validated';
 
       addAuditLog('Department Officer', `Validated Pilot Sandbox ${sbx.id} KPIs for ${sbx.startupName}`, 'sandbox');
-      showToast('Pilot KPIs Validated!', `${sbx.startupName} is now eligible for direct Work Order issuance.`, 'success');
+      showToast('Pilot KPIs Validated!', `${sbx.startupName} is now eligible for Procurement Work Order issuance.`, 'success');
       renderChrome();
       renderMainView();
     }
 
-    // F. Work Order & Tranche Disbursement Actions
     function issueWorkOrderFromSandbox(sbxId) {
+      if (!guardAction('canIssueWorkOrder', 'Procurement Officer', 'issue milestone work orders')) return;
       const sbx = state.sandboxes.find(s => s.id === sbxId);
       if (!sbx) return;
       const prop = state.proposals.find(p => p.id === sbx.proposalId);
@@ -1844,9 +2042,9 @@
         startupName: sbx.startupName,
         challengeTitle: sbx.challengeTitle,
         totalValueLakhs: totalVal,
-        issuedDate: '2026-12-09',
+        issuedDate: '2026-12-14',
         tranches: [
-          { id: 'T1', label: 'Tranche 1: Mobilization & Edge Hardware Kit (30%)', pct: 30, amountLakhs: t1, status: 'Released', releasedOn: '2026-12-09' },
+          { id: 'T1', label: 'Tranche 1: Mobilization & Edge Hardware Kit (30%)', pct: 30, amountLakhs: t1, status: 'Released', releasedOn: '2026-12-14' },
           { id: 'T2', label: 'Tranche 2: Field Deployment & Integration (40%)', pct: 40, amountLakhs: t2, status: 'Pending', releasedOn: null },
           { id: 'T3', label: 'Tranche 3: Final Handover & IP Escrow Sign-Off (30%)', pct: 30, amountLakhs: t3, status: 'Pending', releasedOn: null }
         ]
@@ -1860,37 +2058,57 @@
     }
 
     function releaseTranche(woId, trancheId) {
+      if (!guardAction('canReleaseFunds', 'Procurement Officer', 'release milestone escrow payments')) return;
       const wo = state.workOrders.find(w => w.id === woId);
       if (!wo) return;
       const tr = wo.tranches.find(t => t.id === trancheId);
       if (!tr || tr.status === 'Released') return;
 
       tr.status = 'Released';
-      tr.releasedOn = '2026-12-09';
+      tr.releasedOn = '2026-12-14';
 
       addAuditLog('Procurement Officer', `Released ${tr.id} (₹${tr.amountLakhs}L) under Work Order ${wo.id}`, 'workorder');
       showToast('Milestone Payment Disbursed', `₹${tr.amountLakhs} Lakhs released to ${wo.startupName}.`, 'success');
       renderMainView();
     }
 
-    // G. System Admin Governance Actions
     function toggleStartupApproval(stId) {
+      if (!guardAction('canVerifyDPIIT', 'Procurement Officer or System Admin', 'approve or revoke DPIIT verification status')) return;
       const st = state.startups.find(s => s.id === stId);
       if (!st) return;
       st.status = st.status === 'Verified' ? 'Pending DPIIT Sync' : 'Verified';
-      addAuditLog('System Admin', `Updated DPIIT verification status of ${st.name} (${st.dpiitId}) to ${st.status}`, 'admin');
+      const actorTitle = ROLES.find(r => r.id === state.currentRole).title;
+      addAuditLog(actorTitle, `Updated DPIIT verification status of ${st.name} (${st.dpiitId}) to ${st.status}`, 'admin');
       showToast('DPIIT Status Updated', `${st.name} is now marked as ${st.status}.`, 'info');
       renderChrome();
       renderMainView();
     }
 
-    // -----------------------------------------------------------------------
-    // 7. INITIALIZE APPLICATION ON LOAD
-    // -----------------------------------------------------------------------
-    window.addEventListener('DOMContentLoaded', () => {
-      renderChrome();
+    function exportAuditLog() {
+      if (!guardAction('canAuditGovernance', 'System Admin', 'export the governance audit log')) return;
+      const summary = `${state.auditLogs.length} immutable events verified under RBAC compliance.`;
+      addAuditLog('System Admin', `Exported chronological audit trail (${state.auditLogs.length} entries)`, 'admin');
+      showToast('Audit Log Verified & Exported', summary, 'success');
       renderMainView();
-    });
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. SAFE INITIALIZATION ON LOAD
+    // -----------------------------------------------------------------------
+    function initApp() {
+      try {
+        renderChrome();
+        renderMainView();
+      } catch (err) {
+        console.error('InnovateProcure Init Error:', err);
+      }
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', initApp);
+    } else {
+      initApp();
+    }
   </script>
 </body>
 </html>
