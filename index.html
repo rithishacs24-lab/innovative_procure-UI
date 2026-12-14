@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>InnovateProcure Gov — Startup-Friendly Public Procurement Mechanism</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            navy: {
+              950: '#090f1e',
+              900: '#0f172a',
+              800: '#1e293b',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Custom subtle scrollbars & transitions */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.22s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    input[type="range"] { accent-color: #4f46e5; }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-900">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Main App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Top Bar -->
+    <div class="lg:hidden bg-slate-900 text-white px-4 py-3 flex items-center justify-between sticky top-0 z-30 border-b border-slate-800">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-lg bg-indigo-600 flex items-center justify-center font-bold text-white shadow-sm">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+        </div>
+        <div>
+          <span class="font-bold tracking-tight text-sm block leading-tight">InnovateProcure Gov</span>
+          <span class="text-[11px] text-slate-400">Startup Procurement Portal</span>
+        </div>
+      </div>
+      <button onclick="toggleMobileSidebar()" class="p-2 rounded-lg bg-slate-800 text-slate-200 hover:bg-slate-700">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+
+    <!-- Sidebar Navigation -->
+    <aside id="sidebar" class="hidden lg:flex flex-col w-72 bg-slate-900 text-slate-300 shrink-0 border-r border-slate-800 fixed lg:sticky top-0 h-screen z-40">
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-slate-800/80 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-indigo-700 flex items-center justify-center text-white shadow-lg shadow-indigo-950/50">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3l8 4.5v9L12 21l-8-4.5v-9L12 3z"/><path stroke-linecap="round" stroke-linejoin="round" d="M12 12l8-4.5M12 12v9M12 12L4 7.5"/></svg>
+          </div>
+          <div>
+            <h1 class="font-bold text-white text-base tracking-tight leading-none">InnovateProcure</h1>
+            <p class="text-[11px] text-indigo-300 font-medium mt-1">GovTech Innovation Sandbox</p>
+          </div>
+        </div>
+        <button onclick="toggleMobileSidebar()" class="lg:hidden text-slate-400 hover:text-white p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Active Actor Card in Sidebar -->
+      <div class="px-4 py-3.5 mx-3 mt-4 rounded-xl bg-slate-800/70 border border-slate-700/70">
+        <div class="flex items-center justify-between">
+          <span class="text-[10px] uppercase tracking-wider font-semibold text-indigo-400">Active Session Actor</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        </div>
+        <p id="sidebar-actor-role" class="text-sm font-semibold text-white mt-1">Startup Innovator</p>
+        <p id="sidebar-actor-name" class="text-xs text-slate-400 truncate">NexaGrid AI Labs — DPIIT Verified</p>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-3 py-4 space-y-1 overflow-y-auto" id="sidebar-nav">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span>Impact Dashboard</span>
+        </button>
+
+        <button onclick="switchTab('eligibility')" data-tab="eligibility" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+            <span>DPIIT & TRL Screener</span>
+          </div>
+          <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-semibold">Auto</span>
+        </button>
+
+        <button onclick="switchTab('challenges')" data-tab="challenges" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+            <span>Challenges Marketplace</span>
+          </div>
+          <span id="badge-challenges" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">4</span>
+        </button>
+
+        <button onclick="switchTab('proposals')" data-tab="proposals" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+            <span>QCBS Evaluation</span>
+          </div>
+          <span id="badge-proposals" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">4</span>
+        </button>
+
+        <button onclick="switchTab('sandboxes')" data-tab="sandboxes" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+            <span>Pilot Sandboxes</span>
+          </div>
+          <span id="badge-sandboxes" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">2</span>
+        </button>
+
+        <button onclick="switchTab('workorders')" data-tab="workorders" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+            <span>Milestone Work Orders</span>
+          </div>
+          <span id="badge-workorders" class="text-[11px] px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-semibold">1</span>
+        </button>
+
+        <button onclick="switchTab('governance')" data-tab="governance" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all">
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span>Governance & Audit</span>
+          </div>
+          <span id="badge-pending-startups" class="text-[11px] px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-semibold">1</span>
+        </button>
+      </nav>
+
+      <!-- Policy Compliance Footer -->
+      <div class="p-4 border-t border-slate-800/80 text-xs text-slate-400">
+        <div class="flex items-center gap-2 text-emerald-400 font-medium mb-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          <span>GFR Rule 173(i) Compliant</span>
+        </div>
+        <p class="leading-relaxed text-[11px] text-slate-500">Prior turnover & experience criteria auto-waived for DPIIT-recognized startups.</p>
+      </div>
+    </aside>
+
+    <!-- Main Content Workspace -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header & Interactive 5-Actor Role Switcher -->
+      <header class="bg-white border-b border-slate-200 sticky top-0 z-20 shadow-xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+          <div class="flex flex-col xl:flex-row xl:items-center xl:justify-between gap-3">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200">GOV-INNOVATION SANDBOX v2.4</span>
+                <span class="text-xs text-slate-400 hidden sm:inline">•</span>
+                <span class="text-xs text-slate-500 hidden sm:inline">Outcome-Based Public Procurement</span>
+              </div>
+              <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5 tracking-tight">
+                InnovateProcure Gov — Startup-Friendly Public Procurement Mechanism
+              </h2>
+            </div>
+
+            <!-- Role Switcher Bar -->
+            <div class="flex flex-col sm:flex-row sm:items-center gap-2">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 shrink-0">Switch Role:</span>
+              <div id="role-switcher" class="flex flex-wrap gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
+                <!-- Populated dynamically via JS -->
+              </div>
+            </div>
+          </div>
+
+          <!-- Dynamic Role Context Banner -->
+          <div id="role-context-banner" class="mt-3 px-3.5 py-2.5 rounded-xl bg-indigo-50/80 border border-indigo-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Dynamic View Container -->
+      <main id="main-content" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 fade-in">
+        <!-- Active view rendered here -->
+      </main>
+
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODALS & DRAWERS -->
+  <!-- ===================================================================== -->
+
+  <!-- Modal 1: Publish New Challenge (Department Officer) -->
+  <div id="modal-publish-challenge" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-indigo-300 font-semibold">Department Officer Action</span>
+          <h3 class="text-base font-bold">Publish Open Innovation Challenge</h3>
+        </div>
+        <button onclick="closeModal('modal-publish-challenge')" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handlePublishChallenge(event)" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Challenge Problem Statement Title *</label>
+          <input type="text" id="ch-title" required placeholder="e.g., AI-Driven Pothole & Road Surface Telemetry via Municipal Buses" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 outline-hidden" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Sponsoring Department *</label>
+            <input type="text" id="ch-dept" required value="Dept. of Urban Infrastructure & Energy" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Technology Domain *</label>
+            <select id="ch-domain" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden bg-white">
+              <option value="Urban Resilience & AI">Urban Resilience & AI</option>
+              <option value="Smart Grid & Clean Energy">Smart Grid & Clean Energy</option>
+              <option value="Public Health & IoT">Public Health & IoT</option>
+              <option value="Mobility & Civic Infra">Mobility & Civic Infra</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilot Budget Ceiling (₹ Lakhs) *</label>
+            <input type="number" id="ch-budget" required min="5" max="500" value="45" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Minimum TRL Required *</label>
+            <select id="ch-trl" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden bg-white">
+              <option value="4">TRL 4 (Lab Validated)</option>
+              <option value="5" selected>TRL 5 (Relevant Env)</option>
+              <option value="6">TRL 6 (Prototype Demo)</option>
+              <option value="7">TRL 7 (Operational Pilot)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Submission Deadline *</label>
+            <input type="date" id="ch-deadline" required value="2027-01-25" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Outcome KPIs & Problem Description *</label>
+          <textarea id="ch-desc" rows="3" required placeholder="Define measurable pilot outcomes instead of rigid legacy vendor specs..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden"></textarea>
+        </div>
+        <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+          <span class="text-xs text-emerald-700 font-medium flex items-center gap-1.5">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            Auto-applies Turnover & Experience Waivers
+          </span>
+          <div class="flex gap-2">
+            <button type="button" onclick="closeModal('modal-publish-challenge')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+            <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs">Publish Challenge</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 2: Submit Proposal (Startup) -->
+  <div id="modal-submit-proposal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-xl w-full overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-indigo-950 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-emerald-300 font-semibold">Startup Proposal Submission • IP Protected</span>
+          <h3 id="prop-modal-challenge-title" class="text-base font-bold truncate max-w-md">Submit Innovative Proposal</h3>
+        </div>
+        <button onclick="closeModal('modal-submit-proposal')" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <form onsubmit="handleSubmitProposal(event)" class="p-6 space-y-4">
+        <input type="hidden" id="prop-challenge-id" />
+        <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-between text-xs">
+          <div>
+            <span class="font-semibold text-emerald-900">Submitting As: </span>
+            <span id="prop-startup-label" class="text-emerald-800 font-medium">NexaGrid AI Labs (DIPP94821)</span>
+          </div>
+          <span class="px-2 py-0.5 rounded bg-emerald-600 text-white font-semibold text-[11px]">Waivers Active</span>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Proposed Solution Title *</label>
+          <input type="text" id="prop-title" required placeholder="e.g., HydroSense Edge-AI Micro-Radar Telemetry Mesh" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Technical Architecture & Innovation Summary *</label>
+          <textarea id="prop-arch" rows="3" required placeholder="Describe core algorithms, edge hardware, deployment architecture, and measurable KPI advantage..." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden"></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Self-Assessed TRL *</label>
+            <select id="prop-trl" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden bg-white">
+              <option value="5">TRL 5 (Relevant Env)</option>
+              <option value="6" selected>TRL 6 (Prototype Demo)</option>
+              <option value="7">TRL 7 (Operational Pilot)</option>
+              <option value="8">TRL 8 (System Complete)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Proposed Pilot Cost (₹ Lakhs) *</label>
+            <input type="number" id="prop-cost" required min="2" max="500" value="32" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 mb-1">Pilot Timeline (Weeks) *</label>
+            <input type="number" id="prop-timeline" required min="2" max="52" value="12" class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+          </div>
+        </div>
+        <label class="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer hover:bg-slate-100/70 transition">
+          <input type="checkbox" id="prop-iplock" checked class="mt-0.5 rounded text-indigo-600 focus:ring-indigo-500" />
+          <div class="text-xs">
+            <span class="font-bold text-slate-900 block">Enable IP Protection & Source Confidentiality Lock</span>
+            <span class="text-slate-500">Retains 100% foreground patent & source-code ownership with the startup; restricts evaluator viewing under Non-Disclosure Seal.</span>
+          </div>
+        </label>
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-submit-proposal')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="submit" class="px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs">Submit Proposal to Pipeline</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal 3: Expert QCBS Evaluation Drawer/Modal -->
+  <div id="modal-qcbs-eval" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl border border-slate-200 max-w-2xl w-full overflow-hidden fade-in">
+      <div class="px-6 py-4 bg-slate-900 text-white flex items-center justify-between">
+        <div>
+          <span class="text-[11px] uppercase tracking-wider text-amber-300 font-semibold">Technical Panel • QCBS Weighted Assessment</span>
+          <h3 id="eval-modal-title" class="text-base font-bold">Evaluate Proposal</h3>
+        </div>
+        <button onclick="closeModal('modal-qcbs-eval')" class="text-slate-400 hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-5 max-h-[85vh] overflow-y-auto">
+        <input type="hidden" id="eval-prop-id" />
+        <div id="eval-prop-summary" class="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- 4 QCBS Criteria Sliders -->
+        <div class="space-y-4">
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">1. Innovation & Algorithmic Novelty (Weight: 35%)</span>
+              <span id="val-innovation" class="text-indigo-700 font-bold">85 / 100</span>
+            </div>
+            <input type="range" id="slider-innovation" min="0" max="100" value="85" oninput="recalcQCBS()" class="w-full cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">2. Technical Feasibility & Architecture (Weight: 30%)</span>
+              <span id="val-feasibility" class="text-indigo-700 font-bold">82 / 100</span>
+            </div>
+            <input type="range" id="slider-feasibility" min="0" max="100" value="82" oninput="recalcQCBS()" class="w-full cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">3. TRL Readiness & Field Scalability (Weight: 20%)</span>
+              <span id="val-scalability" class="text-indigo-700 font-bold">80 / 100</span>
+            </div>
+            <input type="range" id="slider-scalability" min="0" max="100" value="80" oninput="recalcQCBS()" class="w-full cursor-pointer" />
+          </div>
+
+          <div>
+            <div class="flex justify-between text-xs font-semibold mb-1">
+              <span class="text-slate-700">4. Pilot Cost-Effectiveness & Value (Weight: 15%)</span>
+              <span id="val-cost" class="text-indigo-700 font-bold">88 / 100</span>
+            </div>
+            <input type="range" id="slider-cost" min="0" max="100" value="88" oninput="recalcQCBS()" class="w-full cursor-pointer" />
+          </div>
+        </div>
+
+        <!-- Live Calculated Weighted Score Card -->
+        <div class="p-4 rounded-xl bg-indigo-50 border border-indigo-200 flex items-center justify-between">
+          <div>
+            <span class="text-xs font-semibold text-indigo-900 block">Calculated QCBS Composite Score</span>
+            <span class="text-[11px] text-indigo-700">Minimum threshold for Pilot Sandbox Shortlist: 75.0 / 100</span>
+          </div>
+          <div class="text-right">
+            <span id="qcbs-total-score" class="text-2xl font-extrabold text-indigo-700">83.5</span>
+            <span class="text-xs font-semibold text-indigo-500"> / 100</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-700 mb-1">Panel Remarks & Sandbox Conditions</label>
+          <input type="text" id="eval-remarks" value="Strong technical architecture; cleared for 12-week live departmental sandbox." class="w-full px-3.5 py-2 text-sm rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+        </div>
+
+        <div class="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-slate-100">
+          <button type="button" onclick="closeModal('modal-qcbs-eval')" class="px-4 py-2 text-xs font-semibold rounded-xl border border-slate-300 text-slate-700 hover:bg-slate-50">Cancel</button>
+          <button type="button" onclick="submitQCBSDecision('Revision Requested')" class="px-4 py-2 text-xs font-semibold rounded-xl bg-amber-100 text-amber-800 hover:bg-amber-200 border border-amber-300">Request Revision</button>
+          <button type="button" onclick="submitQCBSDecision('Pilot Shortlisted')" class="px-4 py-2 text-xs font-semibold rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs">Approve for Pilot Sandbox</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION LOGIC & LIVE STATE -->
+  <!-- ===================================================================== -->
+  <script>
+    // -----------------------------------------------------------------------
+    // 1. SYSTEM ROLES DEFINITION (5 Core Actors)
+    // -----------------------------------------------------------------------
+    const ROLES = [
+      {
+        id: 'startup',
+        shortLabel: '1. Startup',
+        title: 'Startup Innovator',
+        actorName: 'NexaGrid AI Labs — DPIIT Verified',
+        badgeColor: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+        bannerText: 'You are acting as NexaGrid AI Labs (DIPP94821). Turnover & prior experience criteria are auto-waived. Submit proposals or log pilot telemetry.',
+        quickActionLabel: 'Browse & Submit Proposal',
+        quickActionTab: 'challenges'
+      },
+      {
+        id: 'dept',
+        shortLabel: '2. Dept. Officer',
+        title: 'Department Officer',
+        actorName: 'Dept. of Urban Infrastructure & Energy',
+        badgeColor: 'bg-indigo-100 text-indigo-800 border-indigo-200',
+        bannerText: 'You are acting as Department Nodal Officer. Publish outcome-driven innovation challenges or validate live pilot sandbox KPIs.',
+        quickActionLabel: '+ Publish New Challenge',
+        quickActionModal: 'modal-publish-challenge'
+      },
+      {
+        id: 'evaluator',
+        shortLabel: '3. Evaluator',
+        title: 'Expert Evaluator',
+        actorName: 'Dr. A. Kulkarni — Technical Panel',
+        badgeColor: 'bg-amber-100 text-amber-800 border-amber-200',
+        bannerText: 'You are acting as Technical Evaluation Panelist. Score proposals using Quality-cum-Cost Based Selection (QCBS) and shortlist pilots.',
+        quickActionLabel: 'Review QCBS Proposals',
+        quickActionTab: 'proposals'
+      },
+      {
+        id: 'procurement',
+        shortLabel: '4. Procurement',
+        title: 'Procurement Officer',
+        actorName: 'Central Innovation Procurement Cell',
+        badgeColor: 'bg-sky-100 text-sky-800 border-sky-200',
+        bannerText: 'You are acting as Innovation Procurement Officer. Issue 3-tranche milestone work orders for validated pilots and release tranche funds.',
+        quickActionLabel: 'Manage Work Orders',
+        quickActionTab: 'workorders'
+      },
+      {
+        id: 'admin',
+        shortLabel: '5. Sys Admin',
+        title: 'System Admin',
+        actorName: 'Platform Governance & Audit',
+        badgeColor: 'bg-purple-100 text-purple-800 border-purple-200',
+        bannerText: 'You are acting as Governance & Audit Administrator. Approve pending DPIIT startup credentials and inspect immutable procurement logs.',
+        quickActionLabel: 'Open Governance & Audit',
+        quickActionTab: 'governance'
+      }
+    ];
+
+    // -----------------------------------------------------------------------
+    // 2. LIVE APPLICATION STATE (Pre-populated Indian Civic-Tech Data)
+    // -----------------------------------------------------------------------
+    const state = {
+      currentRole: 'startup',
+      activeTab: 'dashboard',
+      challengeDomainFilter: 'All',
+      activeStartupId: 'ST-01',
+
+      startups: [
+        {
+          id: 'ST-01',
+          name: 'NexaGrid AI Labs Pvt Ltd',
+          dpiitId: 'DIPP94821',
+          incorporationYear: 2023,
+          domain: 'Smart Grid & Clean Energy',
+          trl: 7,
+          turnoverWaived: true,
+          experienceWaived: true,
+          ipNdaSigned: true,
+          status: 'Verified',
+          location: 'Bengaluru, Karnataka'
+        },
+        {
+          id: 'ST-02',
+          name: 'AquaSense HydroTech Solutions',
+          dpiitId: 'DIPP104928',
+          incorporationYear: 2024,
+          domain: 'Urban Resilience & AI',
+          trl: 6,
+          turnoverWaived: true,
+          experienceWaived: true,
+          ipNdaSigned: true,
+          status: 'Verified',
+          location: 'Pune, Maharashtra'
+        },
+        {
+          id: 'ST-03',
+          name: 'VaxTrack ColdChain IoT',
+          dpiitId: 'DIPP112045',
+          incorporationYear: 2024,
+          domain: 'Public Health & IoT',
+          trl: 6,
+          turnoverWaived: true,
+          experienceWaived: true,
+          ipNdaSigned: true,
+          status: 'Verified',
+          location: 'Hyderabad, Telangana'
+        },
+        {
+          id: 'ST-04',
+          name: 'SuryaPulse Microgrids',
+          dpiitId: 'DIPP118734',
+          incorporationYear: 2025,
+          domain: 'Smart Grid & Clean Energy',
+          trl: 5,
+          turnoverWaived: true,
+          experienceWaived: true,
+          ipNdaSigned: true,
+          status: 'Pending DPIIT Sync',
+          location: 'Chennai, Tamil Nadu'
+        }
+      ],
+
+      challenges: [
+        {
+          id: 'CH-101',
+          title: 'AI-Based Urban Flood & Stormwater Drainage Telemetry',
+          department: 'Dept. of Urban Infrastructure & Energy',
+          domain: 'Urban Resilience & AI',
+          budgetLakhs: 48,
+          minTrl: 5,
+          deadline: '2026-12-28',
+          description: 'Deploy non-contact ultrasonic & computer-vision water-level nodes across 40 flood-prone underpasses with 15-minute predictive overflow alerts.'
+        },
+        {
+          id: 'CH-102',
+          title: 'Edge-AI Smart Grid Fault Localization & Self-Healing Feeder',
+          department: 'State Power Distribution Utility (DISCOM)',
+          domain: 'Smart Grid & Clean Energy',
+          budgetLakhs: 65,
+          minTrl: 6,
+          deadline: '2027-01-12',
+          description: 'Sub-second line fault detection and automated sectionalizer isolation on 11kV urban distribution feeders without full SCADA replacement.'
+        },
+        {
+          id: 'CH-103',
+          title: 'Low-Cost Cold-Chain Vaccine IoT Tracker & Excursion Predictor',
+          department: 'Directorate of Public Health & Immunization',
+          domain: 'Public Health & IoT',
+          budgetLakhs: 35,
+          minTrl: 5,
+          deadline: '2027-01-18',
+          description: 'NB-IoT + BLE temperature/humidity loggers with predictive thermal excursion alerts for last-mile primary health centers.'
+        },
+        {
+          id: 'CH-104',
+          title: 'Automated Solar Microgrid Load Balancer for Rural Primary Schools',
+          department: 'Renewable Energy Development Agency',
+          domain: 'Smart Grid & Clean Energy',
+          budgetLakhs: 40,
+          minTrl: 5,
+          deadline: '2027-01-30',
+          description: 'Autonomous battery-solar dispatch controller optimizing peak daytime load and extending LiFePO4 battery cycle life by 25%.'
+        }
+      ],
+
+      proposals: [
+        {
+          id: 'PR-201',
+          challengeId: 'CH-102',
+          challengeTitle: 'Edge-AI Smart Grid Fault Localization & Self-Healing Feeder',
+          startupName: 'NexaGrid AI Labs Pvt Ltd',
+          dpiitId: 'DIPP94821',
+          solutionTitle: 'GridPulse-Edge Neural Phasor Fault Locator',
+          architecture: 'ARM Cortex-M55 edge waveform inference at 4kHz sampling + LoRaWAN mesh trip signaling with zero cloud latency dependency.',
+          trl: 7,
+          costLakhs: 52,
+          timelineWeeks: 10,
+          ipLocked: true,
+          status: 'Work Order Issued',
+          qcbsScore: 88.4,
+          scores: { innovation: 90, feasibility: 88, scalability: 86, cost: 89 },
+          remarks: 'Validated in 11kV feeder sandbox; ready for scale work order.'
+        },
+        {
+          id: 'PR-202',
+          challengeId: 'CH-101',
+          challengeTitle: 'AI-Based Urban Flood & Stormwater Drainage Telemetry',
+          startupName: 'AquaSense HydroTech Solutions',
+          dpiitId: 'DIPP104928',
+          solutionTitle: 'HydroWatch Dual-Radar & Edge Vision Silt-Flood Node',
+          architecture: 'Solar-powered 60GHz mmWave radar + lightweight YOLOv8 drainage blockage detector transmitting via MQTT over LTE-M.',
+          trl: 6,
+          costLakhs: 41,
+          timelineWeeks: 12,
+          ipLocked: true,
+          status: 'Pilot Shortlisted',
+          qcbsScore: 84.2,
+          scores: { innovation: 86, feasibility: 84, scalability: 82, cost: 84 },
+          remarks: 'Approved for Ward-14 stormwater corridor pilot sandbox.'
+        },
+        {
+          id: 'PR-203',
+          challengeId: 'CH-103',
+          challengeTitle: 'Low-Cost Cold-Chain Vaccine IoT Tracker & Excursion Predictor',
+          startupName: 'VaxTrack ColdChain IoT',
+          dpiitId: 'DIPP112045',
+          solutionTitle: 'CryoGuard Sub-Zero Predictive Tag & Gateway',
+          architecture: 'Ultra-low-power e-ink BLE 5.3 logger with 18-month coin-cell life and LSTM thermal drift forecasting.',
+          trl: 6,
+          costLakhs: 29,
+          timelineWeeks: 8,
+          ipLocked: true,
+          status: 'Under Tech Evaluation',
+          qcbsScore: null,
+          scores: null,
+          remarks: 'Awaiting Technical Panel QCBS scoring.'
+        },
+        {
+          id: 'PR-204',
+          challengeId: 'CH-104',
+          challengeTitle: 'Automated Solar Microgrid Load Balancer for Rural Primary Schools',
+          startupName: 'NexaGrid AI Labs Pvt Ltd',
+          dpiitId: 'DIPP94821',
+          solutionTitle: 'HelioSync Autonomous Inverter & Load Orchestrator',
+          architecture: 'Modbus-TCP retrofit edge controller with reinforcement-learning peak shaving and SMS telemetry fallback.',
+          trl: 7,
+          costLakhs: 34,
+          timelineWeeks: 10,
+          ipLocked: true,
+          status: 'Auto-Screened',
+          qcbsScore: null,
+          scores: null,
+          remarks: 'Passed automated DPIIT & TRL-5 screening; queued for evaluation.'
+        }
+      ],
+
+      sandboxes: [
+        {
+          id: 'SBX-01',
+          proposalId: 'PR-201',
+          challengeTitle: 'Edge-AI Smart Grid Fault Localization & Self-Healing Feeder',
+          startupName: 'NexaGrid AI Labs Pvt Ltd',
+          environment: 'BESCOM Zone-4 South 11kV Feeder Ring',
+          duration: '10 Weeks (Week 10/10)',
+          status: 'Validated',
+          kpis: [
+            { name: 'Fault Localization Accuracy', target: '≥ 95%', unit: '%', current: 97.4, threshold: 95 },
+            { name: 'Isolation Response Latency', target: '≤ 250 ms', unit: 'ms (inv)', current: 96, threshold: 90, displayVal: '142 ms' },
+            { name: 'Field Telemetry Uptime', target: '≥ 99.0%', unit: '%', current: 99.6, threshold: 99 }
+          ]
+        },
+        {
+          id: 'SBX-02',
+          proposalId: 'PR-202',
+          challengeTitle: 'AI-Based Urban Flood & Stormwater Drainage Telemetry',
+          startupName: 'AquaSense HydroTech Solutions',
+          environment: 'Vrishabhavathi Storm Drain Corridor (12 Nodes)',
+          duration: '12 Weeks (Week 8/12)',
+          status: 'Active Pilot',
+          kpis: [
+            { name: 'Water-Level Sensing Precision', target: '≥ 94%', unit: '%', current: 91.5, threshold: 94 },
+            { name: 'Silt Blockage Vision Recall', target: '≥ 90%', unit: '%', current: 88.0, threshold: 90 },
+            { name: 'Solar Node Field Uptime', target: '≥ 98%', unit: '%', current: 96.5, threshold: 98 }
+          ]
+        }
+      ],
+
+      workOrders: [
+        {
+          id: 'WO-2026-089',
+          sandboxId: 'SBX-01',
+          proposalId: 'PR-201',
+          startupName: 'NexaGrid AI Labs Pvt Ltd',
+          challengeTitle: 'Edge-AI Smart Grid Fault Localization & Self-Healing Feeder',
+          totalValueLakhs: 52,
+          issuedDate: '2026-12-01',
+          tranches: [
+            { id: 'T1', label: 'Tranche 1: Mobilization & Edge Hardware Kit (30%)', pct: 30, amountLakhs: 15.6, status: 'Released', releasedOn: '2026-12-02' },
+            { id: 'T2', label: 'Tranche 2: Feeder Field Deployment & Integration (40%)', pct: 40, amountLakhs: 20.8, status: 'Pending', releasedOn: null },
+            { id: 'T3', label: 'Tranche 3: Final Handover & IP Escrow Sign-Off (30%)', pct: 30, amountLakhs: 15.6, status: 'Pending', releasedOn: null }
+          ]
+        }
+      ],
+
+      auditLogs: [
+        { time: '19:10 IST', actor: 'Procurement Officer', action: 'Issued Milestone Work Order WO-2026-089 (₹52.0L) to NexaGrid AI Labs Pvt Ltd', type: 'workorder' },
+        { time: '18:42 IST', actor: 'Dept. Officer', action: 'Validated Pilot Sandbox SBX-01 KPIs (97.4% fault accuracy, 99.6% uptime)', type: 'sandbox' },
+        { time: '17:15 IST', actor: 'Dr. A. Kulkarni (Evaluator)', action: 'Scored PR-202 (HydroWatch) at 84.2/100 QCBS & shortlisted for Pilot Sandbox', type: 'eval' },
+        { time: '15:30 IST', actor: 'Automated Screener', action: 'Auto-waived prior turnover & 3-yr experience for NexaGrid AI Labs (DIPP94821)', type: 'screener' },
+        { time: '11:05 IST', actor: 'Dept. Officer', action: 'Published Innovation Challenge CH-101: AI-Based Urban Flood Telemetry', type: 'challenge' }
+      ]
+    };
+
+    // -----------------------------------------------------------------------
+    // 3. HELPER UTILITIES (Toasts, Modals, Audit Logging, Formatters)
+    // -----------------------------------------------------------------------
+    function addAuditLog(actor, action, type = 'info') {
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      state.auditLogs.unshift({
+        time: `${hh}:${mm} IST`,
+        actor,
+        action,
+        type
+      });
+    }
+
+    function showToast(title, message, variant = 'success') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-slate-900 border-emerald-500 text-white',
+        info: 'bg-slate-900 border-indigo-500 text-white',
+        warning: 'bg-slate-900 border-amber-500 text-white'
+      };
+      const iconColors = {
+        success: 'text-emerald-400',
+        info: 'text-indigo-400',
+        warning: 'text-amber-400'
+      };
+      const toast = document.createElement('div');
+      toast.className = `pointer-events-auto border-l-4 ${colors[variant]} rounded-xl shadow-xl p-3.5 flex items-start gap-3 fade-in`;
+      toast.innerHTML = `
+        <svg class="w-5 h-5 ${iconColors[variant]} shrink-0 mt-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
+        </svg>
+        <div class="flex-1 min-w-0">
+          <p class="text-xs font-bold tracking-tight">${title}</p>
+          <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">${message}</p>
+        </div>
+      `;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3600);
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function toggleMobileSidebar() {
+      const sb = document.getElementById('sidebar');
+      sb.classList.toggle('hidden');
+      sb.classList.toggle('flex');
+    }
+
+    function getStatusBadge(status) {
+      const map = {
+        'Auto-Screened': 'bg-sky-50 text-sky-700 border-sky-200',
+        'Under Tech Evaluation': 'bg-amber-50 text-amber-700 border-amber-200',
+        'Pilot Shortlisted': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'Work Order Issued': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Revision Requested': 'bg-rose-50 text-rose-700 border-rose-200',
+        'Active Pilot': 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        'Validated': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Verified': 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        'Pending DPIIT Sync': 'bg-amber-50 text-amber-700 border-amber-200'
+      };
+      const cls = map[status] || 'bg-slate-100 text-slate-700 border-slate-200';
+      return `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${cls}">${status}</span>`;
+    }
+
+    // -----------------------------------------------------------------------
+    // 4. ROLE SWITCHER & NAVIGATION RENDERING
+    // -----------------------------------------------------------------------
+    function switchRole(roleId) {
+      state.currentRole = roleId;
+      const roleObj = ROLES.find(r => r.id === roleId);
+      showToast(`Switched Role: ${roleObj.title}`, `Active actor: ${roleObj.actorName}`, 'info');
+      renderChrome();
+      renderMainView();
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      // Close mobile drawer if open
+      const sb = document.getElementById('sidebar');
+      if (!sb.classList.contains('hidden') && window.innerWidth < 1024) {
+        sb.classList.add('hidden');
+        sb.classList.remove('flex');
+      }
+      renderChrome();
+      renderMainView();
+    }
+
+    function renderChrome() {
+      const roleObj = ROLES.find(r => r.id === state.currentRole);
+
+      // Sidebar actor info
+      document.getElementById('sidebar-actor-role').textContent = roleObj.title;
+      document.getElementById('sidebar-actor-name').textContent = roleObj.actorName;
+
+      // Update sidebar badges
+      document.getElementById('badge-challenges').textContent = state.challenges.length;
+      document.getElementById('badge-proposals').textContent = state.proposals.length;
+      document.getElementById('badge-sandboxes').textContent = state.sandboxes.length;
+      document.getElementById('badge-workorders').textContent = state.workOrders.length;
+      const pendingCount = state.startups.filter(s => s.status !== 'Verified').length;
+      document.getElementById('badge-pending-startups').textContent = pendingCount;
+
+      // Active nav state
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.dataset.tab === state.activeTab;
+        if (isCurrent) {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 text-white shadow-sm transition-all';
+        } else {
+          btn.className = 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800/80 hover:text-white transition-all';
+        }
+      });
+
+      // Top Role Switcher Pills
+      const switcher = document.getElementById('role-switcher');
+      switcher.innerHTML = ROLES.map(r => {
+        const active = r.id === state.currentRole;
+        return `
+          <button onclick="switchRole('${r.id}')"
+            class="px-2.5 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+              active
+                ? 'bg-slate-900 text-white shadow-xs'
+                : 'text-slate-600 hover:text-slate-900 hover:bg-white/70'
+            }">
+            ${r.shortLabel}
+          </button>
+        `;
+      }).join('');
+
+      // Dynamic Role Context Banner
+      const banner = document.getElementById('role-context-banner');
+      const actionBtnHtml = roleObj.quickActionModal
+        ? `<button onclick="openModal('${roleObj.quickActionModal}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-xs">${roleObj.quickActionLabel}</button>`
+        : `<button onclick="switchTab('${roleObj.quickActionTab}')" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 transition shadow-xs">${roleObj.quickActionLabel} →</button>`;
+
+      banner.innerHTML = `
+        <div class="flex items-center gap-2.5 text-slate-700">
+          <span class="px-2 py-0.5 rounded-md font-bold border ${roleObj.badgeColor}">${roleObj.title}</span>
+          <span>${roleObj.bannerText}</span>
+        </div>
+        ${actionBtnHtml}
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 5. MODULE VIEWS RENDERER
+    // -----------------------------------------------------------------------
+    function renderMainView() {
+      const main = document.getElementById('main-content');
+      main.classList.remove('fade-in');
+      void main.offsetWidth; // trigger reflow for subtle animation
+      main.classList.add('fade-in');
+
+      switch (state.activeTab) {
+        case 'dashboard': main.innerHTML = viewDashboard(); break;
+        case 'eligibility': main.innerHTML = viewEligibility(); break;
+        case 'challenges': main.innerHTML = viewChallenges(); break;
+        case 'proposals': main.innerHTML = viewProposals(); break;
+        case 'sandboxes': main.innerHTML = viewSandboxes(); break;
+        case 'workorders': main.innerHTML = viewWorkOrders(); break;
+        case 'governance': main.innerHTML = viewGovernance(); break;
+      }
+    }
+
+    // --- VIEW 1: IMPACT DASHBOARD ---
+    function viewDashboard() {
+      const verifiedStartups = state.startups.filter(s => s.status === 'Verified').length;
+      const inReview = state.proposals.filter(p => p.status === 'Auto-Screened' || p.status === 'Under Tech Evaluation').length;
+      const activePilots = state.sandboxes.length;
+      const totalWoValue = state.workOrders.reduce((acc, w) => acc + w.totalValueLakhs, 0);
+
+      return `
+        <div class="space-y-6">
+          <!-- KPI Row -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div onclick="switchTab('challenges')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:border-indigo-300 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">Active Challenges</span>
+                <span class="p-2 rounded-xl bg-indigo-50 text-indigo-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"/></svg>
+                </span>
+              </div>
+              <p class="text-2xl font-extrabold text-slate-900 mt-2">${state.challenges.length}</p>
+              <p class="text-[11px] text-emerald-600 font-medium mt-1">Outcome-specified tenders</p>
+            </div>
+
+            <div onclick="switchTab('eligibility')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:border-emerald-300 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">Verified Startups</span>
+                <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                </span>
+              </div>
+              <p class="text-2xl font-extrabold text-slate-900 mt-2">${verifiedStartups} <span class="text-xs font-normal text-slate-400">/ ${state.startups.length}</span></p>
+              <p class="text-[11px] text-emerald-600 font-medium mt-1">100% turnover waived</p>
+            </div>
+
+            <div onclick="switchTab('proposals')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:border-amber-300 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">QCBS Pipeline</span>
+                <span class="p-2 rounded-xl bg-amber-50 text-amber-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                </span>
+              </div>
+              <p class="text-2xl font-extrabold text-slate-900 mt-2">${state.proposals.length} <span class="text-xs font-semibold text-amber-600">(${inReview} pending)</span></p>
+              <p class="text-[11px] text-slate-500 font-medium mt-1">85% Technical / 15% Cost</p>
+            </div>
+
+            <div onclick="switchTab('sandboxes')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:border-indigo-300 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">Pilot Sandboxes</span>
+                <span class="p-2 rounded-xl bg-sky-50 text-sky-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+                </span>
+              </div>
+              <p class="text-2xl font-extrabold text-slate-900 mt-2">${activePilots}</p>
+              <p class="text-[11px] text-sky-600 font-medium mt-1">Live departmental field tests</p>
+            </div>
+
+            <div onclick="switchTab('workorders')" class="bg-white p-5 rounded-2xl border border-slate-200/90 shadow-2xs hover:border-emerald-300 transition cursor-pointer">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold text-slate-500">Work Orders Issued</span>
+                <span class="p-2 rounded-xl bg-emerald-50 text-emerald-600">
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </span>
+              </div>
+              <p class="text-2xl font-extrabold text-slate-900 mt-2">${state.workOrders.length} <span class="text-xs font-semibold text-emerald-600">(₹${totalWoValue}L)</span></p>
+              <p class="text-[11px] text-slate-500 font-medium mt-1">3-tranche milestone escrow</p>
+            </div>
+          </div>
+
+          <!-- Paradigm Comparison Banner: Traditional L1 vs Startup-Friendly Mechanism -->
+          <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
+            <div class="px-6 py-4 bg-slate-900 text-white flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span class="text-[11px] uppercase tracking-wider font-semibold text-indigo-300">Structural Reform Architecture</span>
+                <h3 class="text-base font-bold">Traditional L1 Public Tender vs. InnovateProcure Startup Mechanism</h3>
+              </div>
+              <span class="text-xs px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 font-semibold self-start sm:self-auto">
+                Avg. Cycle Reduced: 180 Days → 38 Days
+              </span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-slate-200">
+              <!-- Legacy L1 -->
+              <div class="p-6 bg-slate-50/60">
+                <div class="flex items-center gap-2 text-rose-700 font-bold text-sm mb-3">
+                  <span class="w-6 h-6 rounded-full bg-rose-100 flex items-center justify-center text-xs">✕</span>
+                  <span>Legacy L1 Procurement Barriers</span>
+                </div>
+                <ul class="space-y-2.5 text-xs text-slate-600">
+                  <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span><span><strong>Rigid Turnover & Past-Scale Clauses:</strong> Requires ₹10Cr+ annual revenue & 5 years of prior government supply, disqualifying early-stage deep-tech startups.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span><span><strong>Lowest-Cost (L1) Bias:</strong> Penalizes R&D-backed novel architectures in favor of commoditized legacy hardware.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-rose-500 font-bold">•</span><span><strong>Forced IP Surrender & Delayed Payments:</strong> Broad source-code handover clauses and 120-day post-delivery invoice bottlenecks.</span></li>
+                </ul>
+              </div>
+              <!-- Startup-Friendly Mechanism -->
+              <div class="p-6 bg-white">
+                <div class="flex items-center gap-2 text-emerald-700 font-bold text-sm mb-3">
+                  <span class="w-6 h-6 rounded-full bg-emerald-100 flex items-center justify-center text-xs">✓</span>
+                  <span>InnovateProcure Gov Mechanism</span>
+                </div>
+                <ul class="space-y-2.5 text-xs text-slate-700">
+                  <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>Automated DPIIT & TRL Gatekeeper:</strong> Instant waiver of prior turnover/experience based on DPIIT ID & Technology Readiness Level (TRL 5–8).</span></li>
+                  <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>85:15 QCBS Outcome Evaluation:</strong> Prioritizes algorithmic novelty, feasibility, and field scalability over rock-bottom unit pricing.</span></li>
+                  <li class="flex items-start gap-2"><span class="text-emerald-600 font-bold">•</span><span><strong>Paid Pilot Sandboxes + 30/40/30 Milestones:</strong> Startups retain 100% foreground IP while validating KPIs in real government infrastructure.</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bottom Two-Column: Live Pipeline Snapshot + Live Activity Feed -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- Active Sandbox & Pipeline Quick Monitor -->
+            <div class="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">End-to-End Procurement Workflow Status</h3>
+                  <p class="text-xs text-slate-500">Click any stage below to jump directly to the interactive workspace</p>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                ${state.proposals.map(p => `
+                  <div onclick="switchTab('proposals')" class="p-4 rounded-xl border border-slate-200 hover:border-indigo-300 bg-slate-50/50 hover:bg-white transition cursor-pointer">
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                      <span class="text-[11px] font-bold text-indigo-600">${p.id} • TRL ${p.trl}</span>
+                      ${getStatusBadge(p.status)}
+                    </div>
+                    <p class="text-xs font-bold text-slate-900 line-clamp-1">${p.solutionTitle}</p>
+                    <p class="text-[11px] text-slate-500 mt-0.5">${p.startupName}</p>
+                    <div class="mt-3 pt-2.5 border-t border-slate-200/70 flex items-center justify-between text-[11px]">
+                      <span class="text-slate-600 font-medium">Pilot: ₹${p.costLakhs}L (${p.timelineWeeks}w)</span>
+                      <span class="font-bold ${p.qcbsScore ? 'text-emerald-700' : 'text-slate-400'}">
+                        ${p.qcbsScore ? `QCBS: ${p.qcbsScore}/100` : 'Awaiting QCBS'}
+                      </span>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Live Audit Activity Feed -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col">
+              <div class="flex items-center justify-between mb-4">
+                <h3 class="text-sm font-bold text-slate-900">Live System Audit Trail</h3>
+                <button onclick="switchTab('governance')" class="text-xs font-semibold text-indigo-600 hover:text-indigo-800">Full Log →</button>
+              </div>
+              <div class="space-y-3.5 flex-1 overflow-y-auto max-h-72 pr-1">
+                ${state.auditLogs.slice(0, 6).map(log => `
+                  <div class="flex items-start gap-2.5 text-xs border-b border-slate-100 pb-2.5 last:border-0">
+                    <span class="w-2 h-2 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>
+                    <div class="min-w-0 flex-1">
+                      <p class="text-slate-800 font-medium leading-snug">${log.action}</p>
+                      <p class="text-[11px] text-slate-400 mt-0.5">${log.actor} • ${log.time}</p>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW 2: DPIIT & TRL ELIGIBILITY SCREENER ---
+    function viewEligibility() {
+      const activeStartup = state.startups.find(s => s.id === state.activeStartupId) || state.startups[0];
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Automated DPIIT & TRL Eligibility Gatekeeper</h2>
+              <p class="text-xs text-slate-500">Replaces legacy financial turnover barriers with verified DPIIT recognition and Technology Readiness Levels (TRL 1–9).</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <label class="text-xs font-semibold text-slate-600">Inspect Startup:</label>
+              <select onchange="selectActiveStartup(this.value)" class="px-3 py-1.5 text-xs font-semibold rounded-xl border border-slate-300 bg-white text-slate-800 outline-hidden">
+                ${state.startups.map(s => `<option value="${s.id}" ${s.id === activeStartup.id ? 'selected' : ''}>${s.name} (${s.dpiitId})</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <!-- Active Startup Compliance Card -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base font-bold text-slate-900">${activeStartup.name}</h3>
+                  ${getStatusBadge(activeStartup.status)}
+                  <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-700">${activeStartup.dpiitId}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">Domain: <strong class="text-slate-700">${activeStartup.domain}</strong> • Inc. ${activeStartup.incorporationYear} • ${activeStartup.location}</p>
+              </div>
+              <div class="flex items-center gap-3 bg-indigo-50 px-4 py-2.5 rounded-xl border border-indigo-200">
+                <div>
+                  <span class="text-[11px] font-semibold text-indigo-700 block">Assessed Technology Readiness</span>
+                  <span class="text-sm font-extrabold text-indigo-950">TRL ${activeStartup.trl} / 9 ${activeStartup.trl >= 5 ? '(Pilot Eligible)' : '(Lab Stage Only)'}</span>
+                </div>
+                <div class="flex items-center gap-1">
+                  <button onclick="adjustStartupTRL('${activeStartup.id}', -1)" class="w-7 h-7 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700 hover:bg-indigo-100">-</button>
+                  <button onclick="adjustStartupTRL('${activeStartup.id}', 1)" class="w-7 h-7 rounded-lg bg-white border border-indigo-200 font-bold text-indigo-700 hover:bg-indigo-100">+</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4 Automated Waiver Pillars -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-5">
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Prior Turnover</span>
+                <p class="text-sm font-extrabold text-emerald-950 mt-1">AUTO-WAIVED (₹0 Req)</p>
+                <p class="text-[11px] text-emerald-800 mt-1">Exempt under GFR Rule 173(i) for DPIIT entities.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-emerald-50/70 border border-emerald-200">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-700">Prior Gov Experience</span>
+                <p class="text-sm font-extrabold text-emerald-950 mt-1">AUTO-WAIVED (0 Yrs)</p>
+                <p class="text-[11px] text-emerald-800 mt-1">Evaluated on prototype TRL & QCBS technical merit.</p>
+              </div>
+
+              <div class="p-4 rounded-xl bg-indigo-50/70 border border-indigo-200">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-700">IP & Source Shield</span>
+                <p class="text-sm font-extrabold text-indigo-950 mt-1">100% STARTUP OWNED</p>
+                <p class="text-[11px] text-indigo-800 mt-1">Protected by Non-Disclosure Evaluation Seal.</p>
+              </div>
+
+              <div class="p-4 rounded-xl ${activeStartup.trl >= 5 ? 'bg-emerald-50/70 border-emerald-200' : 'bg-amber-50 border-amber-200'}">
+                <span class="text-[11px] font-bold uppercase tracking-wider ${activeStartup.trl >= 5 ? 'text-emerald-700' : 'text-amber-700'}">Sandbox Gate Status</span>
+                <p class="text-sm font-extrabold ${activeStartup.trl >= 5 ? 'text-emerald-950' : 'text-amber-950'} mt-1">
+                  ${activeStartup.trl >= 5 ? 'CLEARED FOR PILOTS' : 'NEEDS TRL ≥ 5'}
+                </p>
+                <p class="text-[11px] ${activeStartup.trl >= 5 ? 'text-emerald-800' : 'text-amber-800'} mt-1">
+                  ${activeStartup.trl >= 5 ? 'Eligible to bid on all open innovation challenges.' : 'Increase TRL to 5+ to unlock live field pilots.'}
+                </p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Register & Run Instant Automated Eligibility Check Form -->
+          <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+            <h3 class="text-sm font-bold text-slate-900 mb-1">Onboard & Run Instant Automated Eligibility Check</h3>
+            <p class="text-xs text-slate-500 mb-4">Test how the automated gatekeeper validates a new startup entity using DPIIT credentials and TRL readiness.</p>
+            <form onsubmit="handleRegisterStartup(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Startup Legal Name *</label>
+                <input type="text" id="new-st-name" required placeholder="e.g., VayuSense Robotics" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">DPIIT Recognition ID *</label>
+                <input type="text" id="new-st-dpiit" required placeholder="e.g., DIPP129044" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 focus:ring-2 focus:ring-indigo-500 outline-hidden" />
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Primary Domain</label>
+                <select id="new-st-domain" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-hidden">
+                  <option>Urban Resilience & AI</option>
+                  <option>Smart Grid & Clean Energy</option>
+                  <option>Public Health & IoT</option>
+                  <option>Mobility & Civic Infra</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Self-Assessed TRL (1–9)</label>
+                <select id="new-st-trl" class="w-full px-3 py-2 text-xs rounded-xl border border-slate-300 bg-white outline-hidden">
+                  <option value="4">TRL 4 — Lab Component Validated</option>
+                  <option value="5">TRL 5 — Relevant Environment Test</option>
+                  <option value="6" selected>TRL 6 — Functional Prototype Demo</option>
+                  <option value="7">TRL 7 — Operational Pilot Ready</option>
+                </select>
+              </div>
+              <div>
+                <button type="submit" class="w-full px-4 py-2 text-xs font-semibold rounded-xl bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
+                  Verify & Grant Waivers
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW 3: CHALLENGES MARKETPLACE ---
+    function viewChallenges() {
+      const domains = ['All', 'Urban Resilience & AI', 'Smart Grid & Clean Energy', 'Public Health & IoT', 'Mobility & Civic Infra'];
+      const filtered = state.challengeDomainFilter === 'All'
+        ? state.challenges
+        : state.challenges.filter(c => c.domain === state.challengeDomainFilter);
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Outcome-Based Innovation Challenges Marketplace</h2>
+              <p class="text-xs text-slate-500">Problem statements published by government departments with pre-approved sandbox budgets and turnover waivers.</p>
+            </div>
+            <button onclick="openModal('modal-publish-challenge')" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs transition self-start sm:self-auto">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+              <span>Publish New Challenge</span>
+            </button>
+          </div>
+
+          <!-- Domain Filter Bar -->
+          <div class="flex flex-wrap items-center gap-2">
+            ${domains.map(d => {
+              const active = state.challengeDomainFilter === d;
+              return `
+                <button onclick="setChallengeFilter('${d}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition ${
+                  active
+                    ? 'bg-slate-900 text-white border-slate-900'
+                    : 'bg-white text-slate-600 border-slate-200 hover:border-slate-300'
+                }">${d}</button>
+              `;
+            }).join('')}
+          </div>
+
+          <!-- Challenge Cards Grid -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+            ${filtered.map(ch => {
+              const propCount = state.proposals.filter(p => p.challengeId === ch.id).length;
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs hover:border-indigo-300 transition flex flex-col justify-between">
+                  <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                      <span class="px-2.5 py-0.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">${ch.domain}</span>
+                      <span class="text-[11px] font-semibold text-slate-400">${ch.id} • Deadline: ${ch.deadline}</span>
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900 leading-snug">${ch.title}</h3>
+                    <p class="text-xs font-medium text-slate-500 mt-1">${ch.department}</p>
+                    <p class="text-xs text-slate-600 mt-3 leading-relaxed">${ch.description}</p>
+                  </div>
+
+                  <div class="mt-5 pt-4 border-t border-slate-100">
+                    <div class="grid grid-cols-3 gap-2 mb-4 text-center">
+                      <div class="p-2 rounded-xl bg-slate-50">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Pilot Ceiling</span>
+                        <span class="text-xs font-extrabold text-slate-900">₹${ch.budgetLakhs} Lakhs</span>
+                      </div>
+                      <div class="p-2 rounded-xl bg-slate-50">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Min Readiness</span>
+                        <span class="text-xs font-extrabold text-indigo-700">TRL ${ch.minTrl}+</span>
+                      </div>
+                      <div class="p-2 rounded-xl bg-slate-50">
+                        <span class="text-[10px] uppercase tracking-wider text-slate-400 font-semibold block">Proposals</span>
+                        <span class="text-xs font-extrabold text-emerald-700">${propCount} Active</span>
+                      </div>
+                    </div>
+
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="text-[11px] text-emerald-700 font-semibold flex items-center gap-1">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                        IP Lock Protected
+                      </span>
+                      <button onclick="openProposalModal('${ch.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-indigo-600 transition shadow-xs">
+                        Submit Proposal →
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW 4: PROPOSAL PIPELINE & QCBS EVALUATION ---
+    function viewProposals() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Proposal Pipeline & Expert QCBS Evaluation</h2>
+              <p class="text-xs text-slate-500">Quality-cum-Cost Based Selection (35% Novelty, 30% Feasibility, 20% Scalability, 15% Cost). Shortlists startups into paid Pilot Sandboxes.</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200 self-start sm:self-auto">
+              Shortlist Cutoff: ≥ 75.0 / 100 QCBS
+            </span>
+          </div>
+
+          <div class="space-y-4">
+            ${state.proposals.map(p => `
+              <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs hover:border-indigo-200 transition">
+                <div class="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
+                  <div class="space-y-1.5 flex-1">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class="text-xs font-bold text-indigo-600">${p.id}</span>
+                      ${getStatusBadge(p.status)}
+                      <span class="px-2 py-0.5 rounded-md text-[11px] font-semibold bg-slate-100 text-slate-700">TRL ${p.trl}</span>
+                      ${p.ipLocked ? `
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                          <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                          IP Lock Active
+                        </span>` : ''}
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">${p.solutionTitle}</h3>
+                    <p class="text-xs text-slate-500">For Challenge: <strong class="text-slate-700">${p.challengeTitle}</strong> • By <strong class="text-slate-700">${p.startupName}</strong> (${p.dpiitId})</p>
+                    <p class="text-xs text-slate-600 bg-slate-50 p-3 rounded-xl border border-slate-100 mt-2 leading-relaxed">
+                      <strong class="text-slate-800">Architecture:</strong> ${p.architecture}
+                    </p>
+                    <p class="text-[11px] text-slate-500 pt-1"><strong>Panel Note:</strong> ${p.remarks}</p>
+                  </div>
+
+                  <!-- Right Score & Action Column -->
+                  <div class="lg:w-64 shrink-0 flex flex-col justify-between bg-slate-50 p-4 rounded-xl border border-slate-200/80 space-y-3">
+                    <div class="flex items-center justify-between text-xs">
+                      <span class="text-slate-500 font-medium">Pilot Quote:</span>
+                      <span class="font-bold text-slate-900">₹${p.costLakhs}L / ${p.timelineWeeks} wks</span>
+                    </div>
+                    <div class="flex items-center justify-between text-xs border-t border-slate-200 pt-2">
+                      <span class="text-slate-500 font-medium">QCBS Score:</span>
+                      <span class="text-base font-extrabold ${p.qcbsScore ? 'text-indigo-700' : 'text-slate-400'}">
+                        ${p.qcbsScore ? `${p.qcbsScore} / 100` : 'Unscored'}
+                      </span>
+                    </div>
+                    ${p.scores ? `
+                      <div class="grid grid-cols-2 gap-1 text-[10px] text-slate-500 bg-white p-2 rounded-lg border border-slate-200/70">
+                        <span>Novelty: <strong>${p.scores.innovation}</strong></span>
+                        <span>Feasibility: <strong>${p.scores.feasibility}</strong></span>
+                        <span>Scalability: <strong>${p.scores.scalability}</strong></span>
+                        <span>Cost Eff: <strong>${p.scores.cost}</strong></span>
+                      </div>
+                    ` : ''}
+                    <button onclick="openQCBSModal('${p.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 transition shadow-xs">
+                      ${p.qcbsScore ? 'Re-Score QCBS Panel' : 'Evaluate Proposal (QCBS)'}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW 5: PILOT SANDBOXES & KPI VALIDATION ---
+    function viewSandboxes() {
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Controlled Field Pilot Sandboxes & KPI Telemetry</h2>
+              <p class="text-xs text-slate-500">Shortlisted startups deploy live prototypes in departmental environments. Meeting KPI thresholds unlocks direct milestone work orders.</p>
+            </div>
+            <span class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 self-start sm:self-auto">
+              Live Telemetry Simulation Enabled
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            ${state.sandboxes.map(sbx => {
+              const allMet = sbx.kpis.every(k => k.current >= k.threshold);
+              const hasWorkOrder = state.workOrders.some(w => w.sandboxId === sbx.id);
+
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs flex flex-col justify-between space-y-5">
+                  <div>
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                      <span class="text-xs font-bold text-indigo-600">${sbx.id} • ${sbx.duration}</span>
+                      ${getStatusBadge(sbx.status)}
+                    </div>
+                    <h3 class="text-base font-bold text-slate-900">${sbx.challengeTitle}</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Startup: <strong class="text-slate-700">${sbx.startupName}</strong></p>
+                    <p class="text-[11px] text-slate-500 mt-1 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
+                      <strong>Sandbox Site:</strong> ${sbx.environment}
+                    </p>
+
+                    <!-- 3 Measurable KPIs -->
+                    <div class="mt-4 space-y-3.5">
+                      ${sbx.kpis.map(k => {
+                        const met = k.current >= k.threshold;
+                        const displayMetric = k.displayVal ? k.displayVal : `${k.current.toFixed(1)}%`;
+                        return `
+                          <div>
+                            <div class="flex justify-between text-xs mb-1">
+                              <span class="font-semibold text-slate-700">${k.name}</span>
+                              <span class="font-bold ${met ? 'text-emerald-600' : 'text-amber-600'}">
+                                ${displayMetric} <span class="text-[11px] font-normal text-slate-400">(Target ${k.target})</span>
+                              </span>
+                            </div>
+                            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                              <div class="h-full rounded-full transition-all duration-300 ${met ? 'bg-emerald-500' : 'bg-amber-500'}" style="width: ${Math.min(100, k.current)}%"></div>
+                            </div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+
+                  <!-- Sandbox Action Controls -->
+                  <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+                    <button onclick="advanceSandboxKPI('${sbx.id}')" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-100 text-slate-800 hover:bg-slate-200 border border-slate-200 transition">
+                      ⚡ Log Telemetry / Advance KPI
+                    </button>
+
+                    ${sbx.status !== 'Validated' ? `
+                      <button onclick="validateSandboxKPIs('${sbx.id}')"
+                        class="px-4 py-2 rounded-xl text-xs font-semibold transition shadow-xs ${
+                          allMet
+                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                            : 'bg-amber-500 text-white hover:bg-amber-600'
+                        }">
+                        ✓ Validate Pilot KPIs
+                      </button>
+                    ` : `
+                      ${hasWorkOrder ? `
+                        <button onclick="switchTab('workorders')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100">
+                          View Active Work Order →
+                        </button>
+                      ` : `
+                        <button onclick="issueWorkOrderFromSandbox('${sbx.id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-700 shadow-xs">
+                          Issue Work Order →
+                        </button>
+                      `}
+                    `}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW 6: MILESTONE WORK ORDERS ---
+    function viewWorkOrders() {
+      const validatedReady = state.sandboxes.filter(
+        s => s.status === 'Validated' && !state.workOrders.some(w => w.sandboxId === s.id)
+      );
+
+      return `
+        <div class="space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">Milestone-Based Work Orders & Escrow Disbursement</h2>
+              <p class="text-xs text-slate-500">Validated pilots convert seamlessly into 3-tranche outcome contracts (30% Mobilization • 40% Deployment • 30% Final Handover).</p>
+            </div>
+          </div>
+
+          <!-- Banner if any Validated Sandbox is awaiting Work Order issuance -->
+          ${validatedReady.length > 0 ? `
+            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="text-xs">
+                <span class="font-bold text-emerald-900 block">Validated Pilot Ready for Work Order Issuance!</span>
+                <span class="text-emerald-800">${validatedReady[0].startupName} (${validatedReady[0].id}) has passed all field KPIs.</span>
+              </div>
+              <button onclick="issueWorkOrderFromSandbox('${validatedReady[0].id}')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-600 text-white hover:bg-emerald-700 shadow-xs self-start sm:self-auto">
+                Issue 3-Tranche Work Order
+              </button>
+            </div>
+          ` : ''}
+
+          <!-- Work Orders List -->
+          <div class="space-y-5">
+            ${state.workOrders.map(wo => {
+              const disbursed = wo.tranches
+                .filter(t => t.status === 'Released')
+                .reduce((sum, t) => sum + t.amountLakhs, 0);
+              const remaining = Math.max(0, wo.totalValueLakhs - disbursed);
+              const pctDisbursed = Math.round((disbursed / wo.totalValueLakhs) * 100);
+
+              return `
+                <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+                  <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-900 text-white">${wo.id}</span>
+                        <span class="text-xs text-slate-500">Issued: ${wo.issuedDate} • Sandbox: ${wo.sandboxId}</span>
+                      </div>
+                      <h3 class="text-base font-bold text-slate-900 mt-1.5">${wo.challengeTitle}</h3>
+                      <p class="text-xs text-slate-600">Awarded Startup: <strong>${wo.startupName}</strong></p>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-3 bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 text-center">
+                      <div>
+                        <span class="text-[10px] uppercase font-semibold text-slate-400 block">Contract Value</span>
+                        <span class="text-sm font-extrabold text-slate-900">₹${wo.totalValueLakhs.toFixed(1)}L</span>
+                      </div>
+                      <div>
+                        <span class="text-[10px] uppercase font-semibold text-emerald-600 block">Disbursed</span>
+                        <span class="text-sm font-extrabold text-emerald-700">₹${disbursed.toFixed(1)}L</span>
+                      </div>
+                      <div>
+                        <span class="text-[10px] uppercase font-semibold text-amber-600 block">Escrow Balance</span>
+                        <span class="text-sm font-extrabold text-amber-700">₹${remaining.toFixed(1)}L</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Progress Bar -->
+                  <div>
+                    <div class="flex justify-between text-xs font-semibold mb-1.5">
+                      <span class="text-slate-600">Milestone Fund Disbursement Progress</span>
+                      <span class="text-indigo-700">${pctDisbursed}% Released</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+                      <div class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: ${pctDisbursed}%"></div>
+                    </div>
+                  </div>
+
+                  <!-- 3 Tranches -->
+                  <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    ${wo.tranches.map(tr => {
+                      const isReleased = tr.status === 'Released';
+                      return `
+                        <div class="p-4 rounded-xl border ${isReleased ? 'bg-emerald-50/50 border-emerald-200' : 'bg-slate-50 border-slate-200'} flex flex-col justify-between space-y-3">
+                          <div>
+                            <div class="flex items-center justify-between gap-2 mb-1">
+                              <span class="text-[11px] font-bold text-slate-500">${tr.id} • ${tr.pct}%</span>
+                              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${isReleased ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
+                                ${tr.status}
+                              </span>
+                            </div>
+                            <p class="text-xs font-bold text-slate-900 leading-snug">${tr.label}</p>
+                            <p class="text-sm font-extrabold text-indigo-700 mt-2">₹${tr.amountLakhs.toFixed(2)} Lakhs</p>
+                          </div>
+                          ${isReleased ? `
+                            <p class="text-[11px] text-emerald-700 font-medium">✓ Released on ${tr.releasedOn}</p>
+                          ` : `
+                            <button onclick="releaseTranche('${wo.id}', '${tr.id}')" class="w-full py-2 px-3 rounded-xl text-xs font-semibold bg-slate-900 text-white hover:bg-emerald-600 transition shadow-xs">
+                              Release Milestone Payment
+                            </button>
+                          `}
+                        </div>
+                      `;
+                    }).join('')}
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // --- VIEW 7: SYSTEM ADMIN GOVERNANCE & AUDIT TRAIL ---
+    function viewGovernance() {
+      return `
+        <div class="space-y-6">
+          <div>
+            <h2 class="text-lg font-bold text-slate-900">Platform Governance, DPIIT Approvals & Immutable Audit Trail</h2>
+            <p class="text-xs text-slate-500">System Administrator oversight for startup credential verification and chronological procurement transparency.</p>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <!-- Startup DPIIT Verification Registry -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+              <h3 class="text-sm font-bold text-slate-900 mb-1">Startup DPIIT Credential Registry</h3>
+              <p class="text-xs text-slate-500 mb-4">Approve pending DPIIT startup recognitions to activate automated procurement waivers.</p>
+              <div class="space-y-3">
+                ${state.startups.map(st => `
+                  <div class="p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                    <div>
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-bold text-slate-900">${st.name}</span>
+                        ${getStatusBadge(st.status)}
+                      </div>
+                      <p class="text-[11px] text-slate-500 mt-0.5">${st.dpiitId} • ${st.domain} • TRL ${st.trl}</p>
+                    </div>
+                    <button onclick="toggleStartupApproval('${st.id}')" class="px-3 py-1.5 rounded-xl text-xs font-semibold border transition self-start sm:self-auto ${
+                      st.status === 'Verified'
+                        ? 'border-slate-200 text-slate-600 hover:bg-slate-100'
+                        : 'bg-emerald-600 text-white border-emerald-600 hover:bg-emerald-700'
+                    }">
+                      ${st.status === 'Verified' ? 'Revoke / Re-Verify' : 'Approve DPIIT Status'}
+                    </button>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Chronological Audit Log -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs">
+              <div class="flex items-center justify-between mb-4">
+                <div>
+                  <h3 class="text-sm font-bold text-slate-900">Chronological Procurement Audit Log</h3>
+                  <p class="text-xs text-slate-500">Every state transition across all 5 actors is recorded in real time.</p>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-700">${state.auditLogs.length} Events</span>
+              </div>
+              <div class="space-y-3 max-h-96 overflow-y-auto pr-1">
+                ${state.auditLogs.map(log => `
+                  <div class="p-3 rounded-xl bg-slate-50 border border-slate-200/70 text-xs">
+                    <div class="flex items-center justify-between text-[11px] text-slate-400 mb-1">
+                      <span class="font-semibold text-indigo-700">${log.actor}</span>
+                      <span>${log.time}</span>
+                    </div>
+                    <p class="text-slate-800 font-medium">${log.action}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -----------------------------------------------------------------------
+    // 6. INTERACTIVE MUTATIONS & WORKFLOW HANDLERS
+    // -----------------------------------------------------------------------
+
+    // A. Eligibility Screener Actions
+    function selectActiveStartup(id) {
+      state.activeStartupId = id;
+      renderMainView();
+    }
+
+    function adjustStartupTRL(id, delta) {
+      const st = state.startups.find(s => s.id === id);
+      if (!st) return;
+      st.trl = Math.min(9, Math.max(1, st.trl + delta));
+      addAuditLog('Automated Screener', `Updated ${st.name} readiness level to TRL ${st.trl}`, 'screener');
+      showToast('TRL Updated', `${st.name} is now assessed at TRL ${st.trl}.`, 'info');
+      renderMainView();
+    }
+
+    function handleRegisterStartup(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-st-name').value.trim();
+      const dpiitId = document.getElementById('new-st-dpiit').value.trim().toUpperCase();
+      const domain = document.getElementById('new-st-domain').value;
+      const trl = parseInt(document.getElementById('new-st-trl').value, 10);
+
+      const newId = `ST-0${state.startups.length + 1}`;
+      state.startups.unshift({
+        id: newId,
+        name,
+        dpiitId,
+        incorporationYear: 2025,
+        domain,
+        trl,
+        turnoverWaived: true,
+        experienceWaived: true,
+        ipNdaSigned: true,
+        status: 'Verified',
+        location: 'Bengaluru, India'
+      });
+      state.activeStartupId = newId;
+
+      addAuditLog('Automated Screener', `Verified ${name} (${dpiitId}) at TRL ${trl}; granted turnover & experience waivers`, 'screener');
+      showToast('Startup Verified & Waivers Granted', `${name} passed automated DPIIT & TRL-${trl} screening!`, 'success');
+      renderChrome();
+      renderMainView();
+    }
+
+    // B. Challenges Marketplace Actions
+    function setChallengeFilter(domain) {
+      state.challengeDomainFilter = domain;
+      renderMainView();
+    }
+
+    function handlePublishChallenge(e) {
+      e.preventDefault();
+      const title = document.getElementById('ch-title').value.trim();
+      const department = document.getElementById('ch-dept').value.trim();
+      const domain = document.getElementById('ch-domain').value;
+      const budgetLakhs = parseFloat(document.getElementById('ch-budget').value);
+      const minTrl = parseInt(document.getElementById('ch-trl').value, 10);
+      const deadline = document.getElementById('ch-deadline').value;
+      const description = document.getElementById('ch-desc').value.trim();
+
+      const newId = `CH-${101 + state.challenges.length}`;
+      state.challenges.unshift({
+        id: newId,
+        title,
+        department,
+        domain,
+        budgetLakhs,
+        minTrl,
+        deadline,
+        description
+      });
+
+      addAuditLog('Department Officer', `Published Innovation Challenge ${newId}: ${title} (₹${budgetLakhs}L)`, 'challenge');
+      closeModal('modal-publish-challenge');
+      e.target.reset();
+      showToast('Challenge Published Live', `${newId} is now open for DPIIT startups with auto-waivers.`, 'success');
+      state.activeTab = 'challenges';
+      renderChrome();
+      renderMainView();
+    }
+
+    // C. Proposal Submission Actions
+    function openProposalModal(challengeId) {
+      const ch = state.challenges.find(c => c.id === challengeId);
+      const st = state.startups.find(s => s.id === state.activeStartupId) || state.startups[0];
+      document.getElementById('prop-challenge-id').value = ch.id;
+      document.getElementById('prop-modal-challenge-title').textContent = `${ch.id}: ${ch.title}`;
+      document.getElementById('prop-startup-label').textContent = `${st.name} (${st.dpiitId})`;
+      openModal('modal-submit-proposal');
+    }
+
+    function handleSubmitProposal(e) {
+      e.preventDefault();
+      const challengeId = document.getElementById('prop-challenge-id').value;
+      const ch = state.challenges.find(c => c.id === challengeId);
+      const st = state.startups.find(s => s.id === state.activeStartupId) || state.startups[0];
+
+      const solutionTitle = document.getElementById('prop-title').value.trim();
+      const architecture = document.getElementById('prop-arch').value.trim();
+      const trl = parseInt(document.getElementById('prop-trl').value, 10);
+      const costLakhs = parseFloat(document.getElementById('prop-cost').value);
+      const timelineWeeks = parseInt(document.getElementById('prop-timeline').value, 10);
+      const ipLocked = document.getElementById('prop-iplock').checked;
+
+      const newPropId = `PR-${201 + state.proposals.length}`;
+      state.proposals.unshift({
+        id: newPropId,
+        challengeId: ch.id,
+        challengeTitle: ch.title,
+        startupName: st.name,
+        dpiitId: st.dpiitId,
+        solutionTitle,
+        architecture,
+        trl,
+        costLakhs,
+        timelineWeeks,
+        ipLocked,
+        status: 'Auto-Screened',
+        qcbsScore: null,
+        scores: null,
+        remarks: 'Passed automated DPIIT & TRL screening; queued for Expert QCBS Panel.'
+      });
+
+      addAuditLog(st.name, `Submitted IP-protected proposal ${newPropId} for ${ch.id} (₹${costLakhs}L)`, 'proposal');
+      closeModal('modal-submit-proposal');
+      e.target.reset();
+      showToast('Proposal Submitted & Auto-Screened', `${newPropId} entered the QCBS pipeline with IP Lock active.`, 'success');
+      state.activeTab = 'proposals';
+      renderChrome();
+      renderMainView();
+    }
+
+    // D. QCBS Expert Evaluation Actions
+    function openQCBSModal(propId) {
+      const p = state.proposals.find(item => item.id === propId);
+      if (!p) return;
+      document.getElementById('eval-prop-id').value = p.id;
+      document.getElementById('eval-modal-title').textContent = `QCBS Evaluation — ${p.id}`;
+      document.getElementById('eval-prop-summary').innerHTML = `
+        <p class="font-bold text-slate-900">${p.solutionTitle}</p>
+        <p class="text-slate-600">Startup: <strong>${p.startupName}</strong> (${p.dpiitId}) • Self-Assessed TRL: <strong>${p.trl}</strong> • Pilot Cost: <strong>₹${p.costLakhs} Lakhs</strong></p>
+        <p class="text-slate-500 mt-1">${p.architecture}</p>
+      `;
+
+      const s = p.scores || { innovation: 85, feasibility: 82, scalability: 80, cost: 88 };
+      document.getElementById('slider-innovation').value = s.innovation;
+      document.getElementById('slider-feasibility').value = s.feasibility;
+      document.getElementById('slider-scalability').value = s.scalability;
+      document.getElementById('slider-cost').value = s.cost;
+      recalcQCBS();
+      openModal('modal-qcbs-eval');
+    }
+
+    function recalcQCBS() {
+      const inn = parseFloat(document.getElementById('slider-innovation').value);
+      const fea = parseFloat(document.getElementById('slider-feasibility').value);
+      const sca = parseFloat(document.getElementById('slider-scalability').value);
+      const cst = parseFloat(document.getElementById('slider-cost').value);
+
+      document.getElementById('val-innovation').textContent = `${inn} / 100`;
+      document.getElementById('val-feasibility').textContent = `${fea} / 100`;
+      document.getElementById('val-scalability').textContent = `${sca} / 100`;
+      document.getElementById('val-cost').textContent = `${cst} / 100`;
+
+      const weighted = (inn * 0.35) + (fea * 0.30) + (sca * 0.20) + (cst * 0.15);
+      document.getElementById('qcbs-total-score').textContent = weighted.toFixed(1);
+    }
+
+    function submitQCBSDecision(newStatus) {
+      const propId = document.getElementById('eval-prop-id').value;
+      const p = state.proposals.find(item => item.id === propId);
+      if (!p) return;
+
+      const inn = parseFloat(document.getElementById('slider-innovation').value);
+      const fea = parseFloat(document.getElementById('slider-feasibility').value);
+      const sca = parseFloat(document.getElementById('slider-scalability').value);
+      const cst = parseFloat(document.getElementById('slider-cost').value);
+      const weighted = parseFloat(((inn * 0.35) + (fea * 0.30) + (sca * 0.20) + (cst * 0.15)).toFixed(1));
+      const remarks = document.getElementById('eval-remarks').value.trim();
+
+      p.scores = { innovation: inn, feasibility: fea, scalability: sca, cost: cst };
+      p.qcbsScore = weighted;
+      p.status = newStatus;
+      p.remarks = remarks || p.remarks;
+
+      // If shortlisted for pilot sandbox, create a live PilotSandbox if not already present
+      if (newStatus === 'Pilot Shortlisted' && !state.sandboxes.some(s => s.proposalId === p.id)) {
+        const sbxId = `SBX-0${state.sandboxes.length + 1}`;
+        state.sandboxes.unshift({
+          id: sbxId,
+          proposalId: p.id,
+          challengeTitle: p.challengeTitle,
+          startupName: p.startupName,
+          environment: 'Departmental Innovation Testbed — Zone A',
+          duration: `${p.timelineWeeks} Weeks (Week 1/${p.timelineWeeks})`,
+          status: 'Active Pilot',
+          kpis: [
+            { name: 'Primary Algorithmic Accuracy', target: '≥ 92%', unit: '%', current: 86.0, threshold: 92 },
+            { name: 'End-to-End Inference Latency', target: '≥ 90% SLA', unit: '%', current: 88.5, threshold: 90 },
+            { name: 'Field Hardware Uptime', target: '≥ 98%', unit: '%', current: 95.0, threshold: 98 }
+          ]
+        });
+      }
+
+      addAuditLog('Dr. A. Kulkarni (Evaluator)', `Evaluated ${p.id} (${weighted}/100 QCBS) → Status: ${newStatus}`, 'eval');
+      closeModal('modal-qcbs-eval');
+      showToast(`QCBS Score Recorded: ${weighted}/100`, `${p.solutionTitle} marked as "${newStatus}".`, newStatus === 'Pilot Shortlisted' ? 'success' : 'warning');
+      renderChrome();
+      renderMainView();
+    }
+
+    // E. Pilot Sandbox Telemetry & Validation Actions
+    function advanceSandboxKPI(sbxId) {
+      const sbx = state.sandboxes.find(s => s.id === sbxId);
+      if (!sbx) return;
+
+      sbx.kpis.forEach(k => {
+        k.current = Math.min(99.9, parseFloat((k.current + 3.2).toFixed(1)));
+        if (k.displayVal) {
+          k.displayVal = '128 ms';
+        }
+      });
+
+      addAuditLog(sbx.startupName, `Logged field telemetry update on Pilot Sandbox ${sbx.id}`, 'sandbox');
+      showToast('Telemetry Synced', `KPI progress updated for ${sbx.id}. All metrics approaching or exceeding target thresholds!`, 'info');
+      renderMainView();
+    }
+
+    function validateSandboxKPIs(sbxId) {
+      const sbx = state.sandboxes.find(s => s.id === sbxId);
+      if (!sbx) return;
+
+      // Ensure KPIs reflect validated threshold completion
+      sbx.kpis.forEach(k => {
+        if (k.current < k.threshold) k.current = parseFloat((k.threshold + 1.2).toFixed(1));
+      });
+      sbx.status = 'Validated';
+
+      addAuditLog('Department Officer', `Validated Pilot Sandbox ${sbx.id} KPIs for ${sbx.startupName}`, 'sandbox');
+      showToast('Pilot KPIs Validated!', `${sbx.startupName} is now eligible for direct Work Order issuance.`, 'success');
+      renderChrome();
+      renderMainView();
+    }
+
+    // F. Work Order & Tranche Disbursement Actions
+    function issueWorkOrderFromSandbox(sbxId) {
+      const sbx = state.sandboxes.find(s => s.id === sbxId);
+      if (!sbx) return;
+      const prop = state.proposals.find(p => p.id === sbx.proposalId);
+      const totalVal = prop ? prop.costLakhs : 40;
+
+      if (prop) prop.status = 'Work Order Issued';
+
+      const woId = `WO-2026-0${90 + state.workOrders.length}`;
+      const t1 = parseFloat((totalVal * 0.30).toFixed(2));
+      const t2 = parseFloat((totalVal * 0.40).toFixed(2));
+      const t3 = parseFloat((totalVal - t1 - t2).toFixed(2));
+
+      state.workOrders.unshift({
+        id: woId,
+        sandboxId: sbx.id,
+        proposalId: sbx.proposalId,
+        startupName: sbx.startupName,
+        challengeTitle: sbx.challengeTitle,
+        totalValueLakhs: totalVal,
+        issuedDate: '2026-12-09',
+        tranches: [
+          { id: 'T1', label: 'Tranche 1: Mobilization & Edge Hardware Kit (30%)', pct: 30, amountLakhs: t1, status: 'Released', releasedOn: '2026-12-09' },
+          { id: 'T2', label: 'Tranche 2: Field Deployment & Integration (40%)', pct: 40, amountLakhs: t2, status: 'Pending', releasedOn: null },
+          { id: 'T3', label: 'Tranche 3: Final Handover & IP Escrow Sign-Off (30%)', pct: 30, amountLakhs: t3, status: 'Pending', releasedOn: null }
+        ]
+      });
+
+      addAuditLog('Procurement Officer', `Issued Milestone Work Order ${woId} (₹${totalVal}L) to ${sbx.startupName}`, 'workorder');
+      showToast(`Work Order ${woId} Issued!`, `Tranche 1 (30% Mobilization) auto-released to ${sbx.startupName}.`, 'success');
+      state.activeTab = 'workorders';
+      renderChrome();
+      renderMainView();
+    }
+
+    function releaseTranche(woId, trancheId) {
+      const wo = state.workOrders.find(w => w.id === woId);
+      if (!wo) return;
+      const tr = wo.tranches.find(t => t.id === trancheId);
+      if (!tr || tr.status === 'Released') return;
+
+      tr.status = 'Released';
+      tr.releasedOn = '2026-12-09';
+
+      addAuditLog('Procurement Officer', `Released ${tr.id} (₹${tr.amountLakhs}L) under Work Order ${wo.id}`, 'workorder');
+      showToast('Milestone Payment Disbursed', `₹${tr.amountLakhs} Lakhs released to ${wo.startupName}.`, 'success');
+      renderMainView();
+    }
+
+    // G. System Admin Governance Actions
+    function toggleStartupApproval(stId) {
+      const st = state.startups.find(s => s.id === stId);
+      if (!st) return;
+      st.status = st.status === 'Verified' ? 'Pending DPIIT Sync' : 'Verified';
+      addAuditLog('System Admin', `Updated DPIIT verification status of ${st.name} (${st.dpiitId}) to ${st.status}`, 'admin');
+      showToast('DPIIT Status Updated', `${st.name} is now marked as ${st.status}.`, 'info');
+      renderChrome();
+      renderMainView();
+    }
+
+    // -----------------------------------------------------------------------
+    // 7. INITIALIZE APPLICATION ON LOAD
+    // -----------------------------------------------------------------------
+    window.addEventListener('DOMContentLoaded', () => {
+      renderChrome();
+      renderMainView();
+    });
+  </script>
+</body>
+</html>
